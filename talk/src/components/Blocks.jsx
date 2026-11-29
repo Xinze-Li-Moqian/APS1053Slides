@@ -8,7 +8,8 @@ import langgraphLogo from '../figures/langgraph-logo.svg';
 //   { h } a small heading      { p } a paragraph       { ul } a list        { flag } our remark, in red
 //   { math } TeX               { code, lang }          { fig, ratio, alt } a picture (a click enlarges it)
 //   { table: { head, rows, numeric, className } }                 { tech } the sentence with the Python and LangGraph logos
-// In text (and table cells), `backticks` mark code, $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx).
+// In text (and table cells), arXiv numbers and the names of cited papers link to arXiv; `backticks` mark code,
+// $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx).
 
 /** A formula in TeX, typeset. */
 export function Formula({ tex, className = 'fw-math' }) {
@@ -20,6 +21,38 @@ function InlineMath({ tex }) {
   return <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
 }
 
+// Papers cited in the text, linked to their arXiv page: an arXiv number anywhere, and these names as they
+// appear in the sources.
+const ARXIV = /arXiv:(\d{4}\.\d{4,5})/;
+const CITED = {
+  'TradingAgents (2024)': '2412.20138',
+  'Trading-R1 (2025)': '2509.11420',
+  'FinanceHarness (2026)': '2607.27853',
+  'From Hypotheses to Factors (2026)': '2604.26747',
+  'FutureX (2025)': '2508.11987',
+  'DeepSeekMath (2024)': '2402.03300',
+  'LoRA (2021)': '2106.09685',
+  'Schulman et al. (2017)': '1707.06347',
+};
+const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const CITE = new RegExp(`(${['arXiv:\\d{4}\\.\\d{4,5}', ...Object.keys(CITED).map(escape)].join('|')})`); // one group only, for split
+
+function Cite({ text }) {
+  const id = text.match(ARXIV)?.[1] ?? CITED[text];
+  return (
+    <a className="cite" href={`https://arxiv.org/abs/${id}`} target="_blank" rel="noreferrer" onClick={(e) => e.currentTarget.blur()}>
+      {text}
+    </a>
+  );
+}
+
+/** Plain text with its citations linked. */
+const cite = (text, key) =>
+  text.split(CITE).map((bit, i) => {
+    if (!bit) return null;
+    return i % 2 ? <Cite key={`${key}-c${i}`} text={bit} /> : bit;
+  });
+
 const LINK = /\[([^\]]+)\]\(card:([\w-]+)\)/g;
 
 /** Text with `code` between backticks, and [links](card:id) to cards. */
@@ -29,7 +62,7 @@ export function Rich({ text }) {
     part.split(/(`[^`]+`|\$[^$]+\$)/).map((bit, i) => {
       if (bit.startsWith('`') && bit.endsWith('`') && bit.length > 1) return <code key={`${key}-${i}`}>{bit.slice(1, -1)}</code>;
       if (bit.startsWith('$') && bit.endsWith('$') && bit.length > 1) return <InlineMath key={`${key}-${i}`} tex={bit.slice(1, -1)} />;
-      return bit;
+      return cite(bit, `${key}-${i}`);
     });
   const out = [];
   let last = 0;

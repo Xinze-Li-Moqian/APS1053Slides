@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Block, Formula } from '../components/Blocks.jsx';
+import { Block, Formula, Rich } from '../components/Blocks.jsx';
 import { CardProvider } from '../components/Card.jsx';
 import { HEIGHT, Stage, WIDTH } from '../site/Stage.jsx';
 import REGIONS from '../figures/dark/regions.json';
@@ -343,7 +343,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
             </div>
           ))}
         </div>
-        <div className="p1-source">{stop.source}</div>
+        <div className="p1-source">{stop.source && <Rich text={stop.source} />}</div>
       </div>
 
       {zoomed && (

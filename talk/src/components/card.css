@@ -332,3 +332,16 @@
   white-space: nowrap;
   color: #ededed;
 }
+
+/* a citation, linked to arXiv: quiet until pointed at (it is used in panels too) */
+.cite {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(121 184 219 / 55%);
+  text-underline-offset: 2px;
+}
+
+.cite:hover {
+  color: #79b8db;
+  text-decoration-color: currentColor;
+}
