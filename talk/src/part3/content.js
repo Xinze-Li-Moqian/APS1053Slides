@@ -58,6 +58,28 @@ export const STOPS = [
     source: `${PAPER}, Section 1`,
   },
   {
+    id: 'futurex',
+    chapter: 'Overview',
+    title: 'Two ways to keep the future out',
+    layout: 'side',
+    mark: { accent: SEARCH },
+    blocks: [
+      { p: 'FutureX tests agents only on events whose outcome is not yet known: predictions are collected first, and scored automatically once the events resolve, about a week later. Its authors call this "probably the only methodologically sound way" to evaluate prediction.' },
+      { table: {
+        head: ['', 'FutureX (live)', 'FinanceGym (point in time)'],
+        rows: [
+          ['Questions', 'Events still to happen', 'Past events, with a cutoff date'],
+          ['Leakage', 'None: no one knows the answer yet', 'Search stops at the cutoff; the model\'s memory does not'],
+          ['Scored on', 'Whether the outcome is right', 'Rubric items of a research report'],
+          ['Domain', 'Politics, economics, sports, crypto, ...', 'Finance'],
+          ['Repeatable', 'No: a week later the answer is out', 'Yes, and at scale'],
+        ],
+      } },
+      { p: 'The price of going live: scores wait for the events, a week of questions cannot be reused, and weeks with different questions are hard to compare. FinanceGym takes the other road and seals the past instead (lit: its search sandbox).' },
+    ],
+    source: 'Zeng et al., FutureX (2025), arXiv:2508.11987, Sections 1 and 3; Xiao et al., FinanceHarness (2026), Section 3',
+  },
+  {
     id: 'pipeline',
     chapter: 'Overview',
     title: 'FinanceGym and FinanceHarness',
