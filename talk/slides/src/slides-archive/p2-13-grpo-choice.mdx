@@ -1,0 +1,17 @@
+# GRPO: Why This Algorithm
+
+## Choice
+
+Trading-R1 uses GRPO for its reinforcement learning stages.
+
+## Reason
+
+- No value network: the baseline is the mean reward of a group of sampled outputs.
+- The authors report more stable training and lower memory use than PPO.
+
+## Trade-off
+
+- Each update needs a group of complete outputs, which is expensive for long theses.
+- Only relative rewards within a group count. If all samples score the same, there is no signal.
+
+<Source>Xiao et al., Trading-R1 (2025), Section 3</Source>

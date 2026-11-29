@@ -1,0 +1,14 @@
+# Background: From Q-learning to GRPO
+
+<table className="text">
+  <thead>
+    <tr><th>Method</th><th>Idea</th><th>Remaining problem</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Q-learning</td><td>Learn the value of each action and pick the best one</td><td>Too many actions for text; an LLM is already a policy</td></tr>
+    <tr><td>REINFORCE</td><td>Sample outputs and raise the probability of high-reward ones</td><td>High variance</td></tr>
+    <tr><td>Actor-critic</td><td>Subtract a baseline learned by a value network</td><td>A second network; large updates can break the policy</td></tr>
+    <tr><td>PPO</td><td>Limit each update by clipping the probability ratio</td><td>The value network is costly for long text</td></tr>
+    <tr><td>GRPO</td><td>Use the mean reward of a group of samples as the baseline</td><td>See the following slides</td></tr>
+  </tbody>
+</table>

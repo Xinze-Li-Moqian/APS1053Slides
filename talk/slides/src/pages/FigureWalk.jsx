@@ -1,0 +1,432 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import katex from 'katex';
+import { Code } from '../deck/Code.jsx';
+import { HEIGHT, Stage, WIDTH } from '../site/Stage.jsx';
+import REGIONS from '../figures/dark/regions.json';
+import pythonLogo from '../figures/python-logo.svg';
+import langgraphLogo from '../figures/langgraph-logo.svg';
+
+// A walk through the figures of a paper, as one page. The figures are the paper's own, on the dark ground
+// of the site (scripts/figures.py), and every module of them is a button. At each stop the modules it is
+// about are lit, in one colour, and the rest of the figure is dimmed; the figure that details them opens
+// below the main one; the text, code and pictures of the stop are in a panel beside or under them.
+//
+// `content` is { FIGURES, MAIN, STOPS, CHAPTERS, OPEN } (see part2/content.js):
+//   FIGURES  id -> { src, name (its entry in regions.json), alt }
+//   MAIN     the id of the figure that is always on the page
+//   OPEN     figure id -> region id -> the stop a click on that module goes to
+// A stop is { id, chapter, title, layout, mark, detail, blocks | cols + grid, source }:
+//   layout   'bottom': the figure over a panel; 'side': a panel on the left, the figures on the right;
+//            'detail': a short panel and the main figure side by side, the detail figure across the page under them
+//   mark     the modules of the main figure to light: a list of region ids (in the colour `tone`), or
+//            { tone: [ids], ... } for several colours
+//   detail   { fig, mark, tone }: the figure that opens under the main one, and the modules of it to light;
+//            or { math: [{ label, tex, wide }] }: formulas that open there instead, two to a row (a wide one alone)
+// A block of the panel can also be { math } (TeX).
+// A mark can also name a line of a figure (its `paths` in regions.json), which is lit along its length.
+// The arrows of a figure (its `arrows` in regions.json, found by scripts/figures.py) light up by themselves
+// when they point into a lit module, or when both the modules they join are lit.
+
+const BAR = 52;
+const GAP = 14;
+const EDGE = 20;
+const SIDE = 560; // the width of a panel on the left
+const TONES = {
+  accent: '#79b8db',
+  sft: '#f4e3a1',
+  rft: '#a9dba0',
+  data: '#8fc5e8',
+  bull: '#6fdc8c',
+  bear: '#ff7b72',
+  trader: '#b9a5ff',
+};
+
+/** A formula in TeX, typeset. */
+function Formula({ tex, className = 'fw-math' }) {
+  return <div className={className} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { displayMode: true, throwOnError: false }) }} />;
+}
+
+/** Text with `code` between backticks. */
+function Rich({ text }) {
+  return text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+}
+
+function Block({ block, onZoom }) {
+  if (block.h) return <h4>{block.h}</h4>;
+  if (block.p) {
+    return (
+      <p>
+        <Rich text={block.p} />
+      </p>
+    );
+  }
+  if (block.flag) return <p className="p1-flag">{block.flag}</p>;
+  if (block.math) return <Formula tex={block.math} />;
+  if (block.ul) {
+    return (
+      <ul>
+        {block.ul.map((item) => (
+          <li key={item}>
+            <Rich text={item} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (block.code) {
+    return (
+      <pre>
+        <Code className={`language-${block.lang ?? 'python'}`}>{block.code}</Code>
+      </pre>
+    );
+  }
+  if (block.fig) {
+    return (
+      <img
+        className="p1-figure"
+        src={block.fig}
+        alt={block.alt}
+        style={{ aspectRatio: block.ratio }}
+        title="Click to enlarge"
+        onClick={() => onZoom(block)}
+      />
+    );
+  }
+  if (block.table) {
+    const { head, rows, numeric } = block.table;
+    return (
+      <table className={numeric ? 'numeric' : undefined}>
+        <thead>
+          <tr>
+            {head.map((cell, i) => (
+              <th key={i}>{cell}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, i) => (
+                <td key={i}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+  if (block.tech) {
+    return (
+      <p>
+        The code is in <img className="p1-logo python" src={pythonLogo} alt="Python" /> and uses{' '}
+        <img className="p1-logo" src={langgraphLogo} alt="LangGraph" />. We read release v0.1.0 (June 2025).
+      </p>
+    );
+  }
+  return null;
+}
+
+/** The marks of a stop as a list of [region id, colour]. */
+function marksOf(mark, tone) {
+  if (!mark) return [];
+  if (Array.isArray(mark)) return mark.map((id) => [id, TONES[tone ?? 'accent'] ?? tone]);
+  return Object.entries(mark).flatMap(([t, ids]) => ids.map((id) => [id, TONES[t] ?? t]));
+}
+
+/** The largest box of the given aspect that fits in `area`, centred across, and at its top or (`middle`) centred down. */
+function fit(area, aspect, middle = false) {
+  let w = area.w;
+  let h = w / aspect;
+  if (h > area.h) {
+    h = area.h;
+    w = h * aspect;
+  }
+  return { x: area.x + (area.w - w) / 2, y: area.y + (middle ? (area.h - h) / 2 : 0), w, h };
+}
+
+/**
+ * One figure, with its modules as buttons. `marks` are lit and the rest is dimmed;
+ * `open` (region id -> stop id) are the modules a click goes somewhere from.
+ */
+function Figure({ fig, box, marks, open, onOpen }) {
+  const { size, regions, paths = {}, arrows = [] } = REGIONS[fig.name];
+  const [W, H] = size;
+  const pad = Math.max(W, H) * 0.004;
+  const lit = marks.filter(([id]) => regions[id]);
+  const litPaths = marks.filter(([id]) => paths[id]); // lines of the figure lit along their length
+  // an arrow of the figure is lit when it points into a lit module, in its colour, or when it touches two of
+  // the lit modules, in the colour of the first: a box
+  // when one of its ends is at it, a label (a small module, such as "If Correct") when it runs by it
+  const near = pad * 1.5;
+  const label = H * 0.09; // a label is one line of words: lower than any box
+  const litArrows = arrows.flatMap((arrow, i) => {
+    const [ax, ay, aw, ah] = arrow.box;
+    const hit = lit.filter(([id]) => {
+      const [x, y, w, h] = regions[id];
+      if (h < label) return ax <= x + w + near && x <= ax + aw + near && ay <= y + h + near && y <= ay + ah + near;
+      return arrow.pts.some(([px, py]) => px >= x - near && px <= x + w + near && py >= y - near && py <= y + h + near);
+    });
+    // or when it points into a lit module: what feeds the step a stop is about
+    const into = lit.find(([id]) => {
+      const [x, y, w, h] = regions[id];
+      return (arrow.heads ?? []).some(([hx, hy]) => hx >= x - near && hx <= x + w + near && hy >= y - near && hy <= y + h + near);
+    });
+    if (into) return [[i, arrow, into[1]]];
+    return hit.length >= 2 ? [[i, arrow, hit[0][1]]] : [];
+  });
+  const spots = Object.keys(open ?? {})
+    .filter((id) => regions[id])
+    .sort((a, b) => regions[b][2] * regions[b][3] - regions[a][2] * regions[a][3]); // the smaller on top
+  const maskId = `mask-${fig.name}`;
+  const rect = (id, extra = 0) => {
+    const [x, y, w, h] = regions[id];
+    return { x: x - pad - extra, y: y - pad - extra, width: w + 2 * (pad + extra), height: h + 2 * (pad + extra) };
+  };
+  return (
+    <div className="fw-fig" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+      <img src={fig.src} alt={fig.alt} draggable="false" />
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x={-W} y={-H} width={3 * W} height={3 * H}>
+            <rect x={-W} y={-H} width={3 * W} height={3 * H} fill="white" />
+            {lit.map(([id]) => (
+              <rect key={id} {...rect(id)} rx={pad * 2} fill="black" />
+            ))}
+          </mask>
+        </defs>
+        <rect
+          className="fw-dim"
+          x={-pad * 3}
+          y={-pad * 3}
+          width={W + pad * 6}
+          height={H + pad * 6}
+          mask={`url(#${maskId})`}
+          style={{ opacity: lit.length ? 1 : 0 }}
+        />
+        {litArrows.map(([i, arrow, colour]) => (
+          <path
+            key={`arrow-${i}`}
+            className="fw-arrow"
+            d={arrow.d}
+            transform={arrow.at ? `translate(${arrow.at[0]} ${arrow.at[1]})` : undefined}
+            style={{ fill: colour, color: colour }}
+          />
+        ))}
+        {litPaths.map(([id, colour]) => (
+          <path key={id} className="fw-line" d={paths[id]} style={{ stroke: colour, color: colour }} />
+        ))}
+        {lit.map(([id, colour], i) => (
+          <rect
+            key={id}
+            className="fw-mark"
+            {...rect(id)}
+            rx={pad * 2}
+            style={{ stroke: colour, color: colour, animationDelay: `${i * 70}ms` }}
+          />
+        ))}
+        {spots.map((id) => (
+          <rect key={id} className="fw-spot" {...rect(id)} rx={pad * 2} onClick={() => onOpen(open[id])}>
+            <title>{id}</title>
+          </rect>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * `route` is the address of the page (its stops are `route/1`, `route/2`, ...) and `title` what the bar
+ * says. `start` is the stop to open at (0-based). `onLeave(direction)` is called when the arrow keys step
+ * past the first (-1) or the last (+1) stop.
+ */
+export function FigureWalk({ content, route, title, start = 0, onLeave }) {
+  const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN } = content;
+  const LAST = STOPS.length - 1;
+  const INDEX_OF = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
+  const FIRST_OF = Object.fromEntries(CHAPTERS.map((c) => [c, STOPS.findIndex((s) => s.chapter === c)]));
+
+  const [index, setIndex] = useState(() => Math.min(Math.max(start, 0), LAST));
+  const [zoomed, setZoomed] = useState(null);
+  const [boxes, setBoxes] = useState(null);
+  const panelRef = useRef(null);
+  const stop = STOPS[index];
+  const detail = stop.detail?.fig ? FIGURES[stop.detail.fig] : null;
+  const formulas = stop.detail?.math ?? null;
+
+  const go = useCallback((n) => setIndex(Math.min(Math.max(n, 0), LAST)), [LAST]);
+  const open = useCallback((id) => id && INDEX_OF[id] !== undefined && setIndex(INDEX_OF[id]), [INDEX_OF]);
+
+  // Where the figures go: in the room the panel leaves, which is measured once it is laid out.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const p = { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight };
+    const aspectOf = (fig) => REGIONS[fig.name].size[0] / REGIONS[fig.name].size[1];
+    const main = aspectOf(FIGURES[MAIN]);
+    const top = BAR + 10;
+    let mainBox;
+    let detailBox = null;
+    if (stop.layout === 'bottom') {
+      mainBox = fit({ x: EDGE, y: top, w: WIDTH - 2 * EDGE, h: p.y - GAP - top }, main, true);
+    } else if (stop.layout === 'side') {
+      const column = { x: EDGE + SIDE + GAP + 6, y: top, w: WIDTH - EDGE - (EDGE + SIDE + GAP + 6), h: HEIGHT - EDGE - top };
+      if (detail || formulas) {
+        mainBox = fit({ ...column, h: column.h * 0.42 }, main);
+        const y = mainBox.y + mainBox.h + GAP;
+        const room = { ...column, y, h: HEIGHT - EDGE - y };
+        detailBox = detail ? fit(room, aspectOf(detail), true) : room;
+      } else {
+        mainBox = fit(column, main);
+      }
+    } else {
+      const x = EDGE + SIDE + GAP + 6;
+      mainBox = fit({ x, y: top, w: WIDTH - EDGE - x, h: 260 }, main);
+      const y = Math.max(mainBox.y + mainBox.h, p.y + p.h) + GAP + 4;
+      const room = { x: EDGE, y, w: WIDTH - 2 * EDGE, h: HEIGHT - EDGE - y };
+      if (detail) detailBox = fit(room, aspectOf(detail), true);
+      else if (formulas) detailBox = room;
+    }
+    // a lone figure in the middle of the room it has, not at the top of it
+    if (stop.layout === 'side' && !detail) mainBox.y = top + (HEIGHT - EDGE - top - mainBox.h) / 3;
+    setBoxes({ main: mainBox, detail: detailBox });
+    window.history.replaceState(null, '', `${route}/${index + 1}`);
+  }, [index, stop, detail, formulas, FIGURES, MAIN, route]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (zoomed) {
+        if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          setZoomed(null);
+        }
+        return;
+      }
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case 'PageDown':
+        case ' ':
+        case 'Enter':
+          e.preventDefault();
+          if (index === LAST) onLeave?.(1);
+          else go(index + 1);
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+        case 'PageUp':
+        case 'Backspace':
+          e.preventDefault();
+          if (index === 0) onLeave?.(-1);
+          else go(index - 1);
+          break;
+        case 'Home':
+          go(0);
+          break;
+        case 'End':
+          go(LAST);
+          break;
+        case 'f':
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen?.();
+          break;
+        default:
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [index, zoomed, go, onLeave, LAST]);
+
+  // Blur after a click so that the arrow keys keep working.
+  const press = (action) => (e) => {
+    e.currentTarget.blur();
+    action();
+  };
+
+  const columns = stop.layout === 'bottom' && stop.cols ? stop.cols : [stop.blocks ?? stop.cols.flat()];
+
+  return (
+    <Stage className="fw">
+      {boxes && (
+        <>
+          <Figure fig={FIGURES[MAIN]} box={boxes.main} marks={marksOf(stop.mark, stop.tone)} open={OPEN[MAIN]} onOpen={open} />
+          {detail && boxes.detail && (
+            <Figure
+              key={stop.detail.fig}
+              fig={detail}
+              box={boxes.detail}
+              marks={marksOf(stop.detail.mark, stop.detail.tone ?? stop.tone)}
+              open={OPEN[stop.detail.fig]}
+              onOpen={open}
+            />
+          )}
+          {formulas && boxes.detail && (
+            <div
+              key={`math-${stop.id}`}
+              className="fw-formulas"
+              style={{ left: boxes.detail.x, top: boxes.detail.y, width: boxes.detail.w, height: boxes.detail.h }}
+            >
+              {formulas.map((f) => (
+                <div key={f.tex} className={f.wide ? 'fw-formula wide' : 'fw-formula'}>
+                  {f.label && <h4>{f.label}</h4>}
+                  <Formula tex={f.tex} />
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="p1-bar">
+        <a href="#/talk1">← Talk 1</a>
+        <b>{title}</b>
+        <nav>
+          {CHAPTERS.map((chapter) => (
+            <button
+              key={chapter}
+              className={chapter === stop.chapter ? 'on' : undefined}
+              onClick={press(() => go(FIRST_OF[chapter]))}
+            >
+              {chapter}
+            </button>
+          ))}
+        </nav>
+        <div className="p1-steps">
+          <button disabled={index === 0} onClick={press(() => go(index - 1))} aria-label="Back">
+            ‹
+          </button>
+          <span>
+            {index + 1} / {STOPS.length}
+          </span>
+          <button disabled={index === LAST} onClick={press(() => go(index + 1))} aria-label="Next">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div ref={panelRef} className={`p1-panel fw-panel ${stop.layout}`}>
+        <div className="p1-head">
+          <b>{stop.title}</b>
+        </div>
+        <div
+          className="p1-body"
+          style={stop.layout === 'bottom' && stop.cols ? { display: 'grid', gridTemplateColumns: stop.grid } : undefined}
+        >
+          {columns.map((blocks, c) => (
+            <div key={c} className="p1-col">
+              {blocks.map((block, i) => (
+                <Block key={i} block={block} onZoom={setZoomed} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="p1-source">{stop.source}</div>
+      </div>
+
+      {zoomed && (
+        <div className="p1-zoom" onClick={() => setZoomed(null)}>
+          <img src={zoomed.fig} alt={zoomed.alt} />
+        </div>
+      )}
+    </Stage>
+  );
+}

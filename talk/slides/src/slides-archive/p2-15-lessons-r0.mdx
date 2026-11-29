@@ -1,0 +1,11 @@
+# Trading-R1: Lessons from Trading-R0
+
+The first version, Trading-R0, trained in one stage with a single combined reward.
+
+- Format and outcome rewards pulled in different directions, and training was unstable.
+- Strict structure rewards were gamed: the format was perfect, but the analysis was empty.
+- Narrow reward thresholds pushed the model to the shortest output that passed.
+
+Lesson: train in stages, and keep the structure rewards flexible.
+
+<Source>Xiao et al., Trading-R1 (2025), Appendix</Source>

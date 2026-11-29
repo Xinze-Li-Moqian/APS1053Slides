@@ -1,0 +1,33 @@
+# GRPO: Objective
+
+For each input $q$, sample $G$ outputs $o_1, \dots, o_G$ from the old policy and score each with reward $r_i$.
+
+<Step at={1}>
+
+$$
+\hat{A}_i = \frac{r_i - \mathrm{mean}(r)}{\mathrm{std}(r)}
+\qquad
+r_t^{(i)}(\theta) = \frac{\pi_\theta(o_{i,t} \mid q, o_{i,<t})}{\pi_{\theta_{\mathrm{old}}}(o_{i,t} \mid q, o_{i,<t})}
+$$
+
+</Step>
+
+<Step at={2}>
+
+$$
+\begin{aligned}
+J_{\mathrm{GRPO}}(\theta) = {} & \mathbb{E}\left[ \frac{1}{G} \sum_{i=1}^{G} \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} \min\Big( r_t^{(i)} \hat{A}_{i,t},\; \mathrm{clip}\big(r_t^{(i)}, 1-\epsilon, 1+\epsilon\big) \hat{A}_{i,t} \Big) \right] \\
+& - \beta\, \mathbb{E}\big[ D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_{\mathrm{ref}}) \big]
+\end{aligned}
+$$
+
+</Step>
+
+<Step at={3}>
+
+- Same clipped surrogate as PPO, but the baseline comes from the group, so no value model is trained.
+- The KL term keeps the policy close to a reference model.
+
+</Step>
+
+<Source>Xiao et al., Trading-R1, arXiv:2509.11420, Section 3; Shao et al., 2024</Source>

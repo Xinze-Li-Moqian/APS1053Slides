@@ -1,0 +1,370 @@
+"""The figures of the papers, on the dark ground of the site.
+
+    python3 scripts/figures.py            # write src/figures/dark/* and src/figures/dark/regions.json
+    python3 scripts/figures.py --boxes D  # also write, into D, each figure with its boxes numbered
+
+A figure drawn as a PDF is turned into SVG with pdftocairo (poppler) and stays a vector: every colour in
+it is mapped. A figure that only exists as a PNG gets the same mapping pixel by pixel (needs Pillow and NumPy).
+
+The mapping turns light into dark and dark into light and keeps the hue: black text becomes white, the white
+page becomes the ground of the site, a pale box becomes a dark box of the same colour, a dark line a light one.
+The cream of the SFT boxes is pulled towards yellow, which reads better on dark than the brown it would become.
+
+--boxes lists the closed shapes of each SVG big enough to be a box (the modules of the figure) with their place in the figure's
+own units, and draws them numbered over the figure, so that the regions a page lights up can be read off.
+"""
+
+import colorsys
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PAPERS = HERE.parents[2] / 'papers'
+OUT = HERE.parent / 'src' / 'figures' / 'dark'
+
+R1 = PAPERS / 'Trading-R1_2509.11420v1' / 'source' / 'figures'
+TA = PAPERS / 'TradingAgents_2412.20138v7' / 'source' / 'figures'
+
+FIGURES = {
+    'trading-r1-fig1-schema': R1 / 'schema.pdf',
+    'trading-r1-fig2a-thesis-sampling': R1 / 'thesis_sampling.pdf',
+    'trading-r1-fig2b-reasoning-distillation': R1 / 'reasoning_distillation.pdf',
+    'trading-r1-fig3-supervised-finetune': R1 / 'supervised_finetune.pdf',
+    'trading-r1-fig4-reinforcement-learning': R1 / 'reinforcement_learning.pdf',
+    'trading-r1-reward-matrix': R1 / 'reward_matrix.pdf',
+    'tradingagents-fig1-schema': TA / 'schema.png',
+    'tradingagents-fig2-analyst': TA / 'analyst.pdf',
+    'tradingagents-fig3-researcher': TA / 'researcher.pdf',
+    'tradingagents-fig4-trader': TA / 'trader.pdf',
+    'tradingagents-fig5-risk': TA / 'risk_mgmt.pdf',
+}
+
+# The modules a page can light up, per figure: [x0, y0, x1, y1] read off the figure drawn 2000 units wide.
+# Each one is snapped to the box found in the figure that fits it best (see boxes()), when there is one.
+REGIONS = {
+    'trading-r1-fig1-schema': {
+        'teacher': [0, 40, 277, 173], 'planning': [33, 190, 277, 538],
+        'stage1': [362, 40, 680, 557], 'sft1': [378, 68, 664, 145], 'ex1': [428, 160, 664, 245], 'rft1': [378, 328, 664, 405], 'out1': [428, 420, 664, 538],
+        'stage2': [823, 40, 1141, 557], 'sft2': [838, 68, 1125, 145], 'ex2': [888, 160, 1125, 245], 'rft2': [838, 328, 1125, 405], 'out2': [888, 420, 1125, 538],
+        'stage3': [1271, 40, 1590, 557], 'sft3': [1287, 68, 1573, 145], 'ex3': [1337, 160, 1573, 245], 'rft3': [1287, 328, 1573, 405], 'out3': [1337, 420, 1573, 538],
+        'mix': [1714, 68, 1998, 145], 'final': [1714, 287, 1998, 405], 'legend': [1614, 450, 1998, 557],
+        'distill': [290, 68, 350, 97], 'structured-reward': [370, 265, 540, 296], 'distill-augmentation': [688, 258, 815, 305],
+        'claim-reward': [830, 265, 960, 296], 'self-augmentation': [1145, 258, 1268, 305], 'self-augmentation-3': [1280, 265, 1446, 296],
+        'enhance': [1748, 180, 1962, 234],
+    },
+    'trading-r1-fig2a-thesis-sampling': {
+        'db': [0, 32, 620, 285], 'sample': [700, 100, 1084, 236], 'llm': [1165, 100, 1452, 236],
+        'proposal': [1643, 32, 2000, 285], 'keep': [1672, 58, 1980, 135], 'reject': [1672, 188, 1980, 265], 'if-correct': [1495, 60, 1632, 88],
+    },
+    'trading-r1-fig2b-reasoning-distillation': {
+        'sample': [0, 60, 420, 180], 'recommendation': [0, 260, 420, 345], 'decompose': [600, 135, 828, 252],
+        'perspectives': [918, 52, 1262, 392], 'nano': [1355, 135, 1582, 252], 'merge': [1598, 150, 1683, 182], 'out': [1695, 148, 1998, 240],
+    },
+    'trading-r1-fig3-supervised-finetune': {
+        'sample': [0, 40, 420, 158], 'finetune': [487, 0, 1150, 212], 'model': [518, 40, 790, 158], 'lora': [810, 40, 1127, 158],
+        'example': [0, 248, 1150, 424], 'response': [1213, 0, 2000, 426], 'thesis': [1230, 56, 1570, 140],
+        'distilled': [1615, 56, 1975, 127], 'analysis': [1615, 145, 1975, 301], 'transaction': [1615, 317, 1975, 378],
+    },
+    'trading-r1-fig4-reinforcement-learning': {
+        'db': [0, 32, 846, 333], 'sample': [24, 112, 445, 214], 'model': [526, 122, 790, 241],
+        'thesis': [940, 32, 1378, 117], 'proposals': [940, 155, 1378, 241], 'actions': [935, 268, 1380, 317],
+        'reward': [1704, 32, 1998, 117], 'penalty': [1704, 155, 1998, 241], 'matrix': [1402, 255, 1848, 333],
+        'if-well-structured': [1440, 42, 1668, 70], 'if-correct': [1488, 103, 1625, 130], 'if-wrong': [1488, 170, 1615, 196],
+    },
+    'tradingagents-fig1-schema': {
+        'market': [0, 0, 678, 128], 'social': [0, 142, 678, 268], 'news': [0, 283, 678, 433], 'fundamentals': [0, 450, 678, 603],
+        'researchers': [782, 0, 1100, 603], 'bull': [815, 35, 1078, 190], 'discussion': [862, 248, 1030, 284], 'bear': [815, 343, 1078, 497],
+        'trader': [1168, 160, 1346, 362], 'risk': [1462, 0, 1736, 246], 'aggressive': [1512, 62, 1736, 112], 'neutral': [1512, 120, 1736, 170],
+        'conservative': [1512, 178, 1736, 228], 'manager': [1822, 42, 1998, 242], 'deep-thinking': [1388, 362, 1770, 437],
+        'execution': [1590, 480, 2000, 603], 'overview': [1138, 482, 1546, 600],
+    },
+    'tradingagents-fig2-analyst': {
+        'market': [0, 0, 975, 565], 'social': [1025, 0, 2000, 565], 'news': [0, 615, 975, 1180], 'fundamentals': [1025, 615, 2000, 1180],
+        'market-summary': [22, 240, 952, 540], 'social-summary': [1048, 240, 1978, 540], 'news-summary': [22, 855, 952, 1155], 'fundamentals-summary': [1048, 855, 1978, 1155],
+    },
+    'tradingagents-fig3-researcher': {
+        'bull': [0, 0, 888, 595], 'bear': [1112, 0, 2000, 595], 'debate': [905, 200, 1095, 395],
+        'bull-summary': [22, 238, 865, 572], 'bear-summary': [1135, 238, 1978, 572],
+    },
+    'tradingagents-fig4-trader': {
+        'trader': [50, 55, 230, 235], 'summary': [52, 287, 962, 575], 'decision': [1037, 50, 1950, 582],
+    },
+    'tradingagents-fig5-risk': {
+        'risky': [24, 28, 775, 170], 'neutral': [24, 218, 775, 360], 'safe': [24, 408, 810, 552], 'team': [0, 0, 888, 595],
+        'report': [910, 170, 1092, 322], 'manager': [1112, 0, 2000, 595], 'manager-summary': [1135, 238, 1978, 572],
+    },
+}
+
+
+def snap(estimate, size, found):
+    """The estimate (2000 units wide) in the figure's own units, or the found box that fits it best."""
+    k = size[0] / 2000
+    x0, y0, x1, y1 = (v * k for v in estimate)
+    est = [x0, y0, x1 - x0, y1 - y0]
+
+    def iou(a, b):
+        ix = max(0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]))
+        iy = max(0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+        inter = ix * iy
+        return inter / (a[2] * a[3] + b[2] * b[3] - inter)
+
+    best = max(found, key=lambda b: iou(est, b), default=None)
+    box = best if best and iou(est, best) > 0.6 else est
+    return [round(v, 1) for v in box]
+
+
+GROUND = (0x0A / 255, 0x0A / 255, 0x0F / 255)
+G_H, G_L, G_S = colorsys.rgb_to_hls(*GROUND)
+K = (1 - 0.46 - G_L) / 0.5  # the light half meets the dark half at l = 0.5
+
+
+def dark(r, g, b):
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if l > 0.5:
+        l2 = G_L + (1 - l) * K
+        if s < 0.05:
+            h, s = G_H, G_S * (l - 0.5) * 2  # greys and white take the tint of the ground
+        else:
+            s = min(1.0, s * 1.15 + 0.05)
+            if 0.05 < h < 0.15 and s > 0.4:  # the cream of SFT: towards yellow, not brown
+                h, s = 0.14, min(s, 0.62)
+    else:
+        l2 = 1 - l * 0.92
+    return colorsys.hls_to_rgb(h, min(max(l2, 0.0), 1.0), s)
+
+
+RGB = re.compile(r'rgb\(\s*([\d.]+)%\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)')
+
+
+def dark_svg(pdf, out):
+    svg = subprocess.run(['pdftocairo', '-svg', str(pdf), '-'], check=True, capture_output=True, text=True).stdout
+
+    def sub(m):
+        r, g, b = dark(*(float(x) / 100 for x in m.groups()))
+        return f'rgb({r * 100:.2f}%, {g * 100:.2f}%, {b * 100:.2f}%)'
+
+    out.write_text(RGB.sub(sub, svg))
+
+
+def dark_png(png, out):
+    import numpy as np
+    from PIL import Image
+
+    im = Image.open(png).convert('RGBA')
+    white = Image.new('RGBA', im.size, (255, 255, 255, 255))
+    rgb = np.asarray(Image.alpha_composite(white, im).convert('RGB')).astype(np.float64) / 255
+    # the same mapping as dark(), on every pixel: only the colours that occur are worked out
+    flat = (rgb * 255).round().astype(np.int64)
+    keys = flat[..., 0] * 65536 + flat[..., 1] * 256 + flat[..., 2]
+    uniq, inverse = np.unique(keys.ravel(), return_inverse=True)
+    table = np.array([dark(((k >> 16) & 255) / 255, ((k >> 8) & 255) / 255, (k & 255) / 255) for k in uniq])
+    mapped = (table[inverse].reshape(rgb.shape) * 255).round().astype(np.uint8)
+    Image.fromarray(mapped, 'RGB').save(out, optimize=True)
+
+
+NUM = re.compile(r'-?\d+(?:\.\d+)?')
+
+
+def boxes(svg_text):
+    """The closed shapes of the figure big enough to be a module: [x, y, w, h] in the figure's units.
+    (These figures draw the outline of a box as a filled ring, not as a stroke.)"""
+    found = []
+    for m in re.finditer(r'<path([^>]*)>', svg_text):
+        attrs = m.group(1)
+        if 'clip-rule' in attrs:  # a clip path, not a shape
+            continue
+        d = re.search(r' d="([^"]*)"', attrs)
+        if not d or 'Z' not in d.group(1):
+            continue
+        n = [float(v) for v in NUM.findall(d.group(1))]
+        xs, ys = n[0::2], n[1::2]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        if x1 - x0 < 18 or y1 - y0 < 10:
+            continue
+        box = [round(x0, 1), round(y0, 1), round(x1 - x0, 1), round(y1 - y0, 1)]
+        if not any(all(abs(a - b) < 1.5 for a, b in zip(box, f)) for f in found):
+            found.append(box)
+    return found
+
+
+def arrows(svg_text):
+    """The arrows and connecting lines of a figure: [{'d', 'fill', 'pts', 'box'}].
+    These figures draw a line as a thin filled shape: an arrow is one shape with its head, a small triangle,
+    as one of its parts; a line without a head (a box hung under another) is an elbow of 5 or 6 parts. A box
+    is a ring of 9 parts and a letter or an icon has many points, so neither is taken. `pts` are the corners
+    of the shape and `heads` where it points: a page lights an arrow when it points into a module it lights, or
+    when its ends touch two of them. Shapes that meet are one arrow (a trunk and its branches)."""
+    body = svg_text[svg_text.index('</defs>') :] if '</defs>' in svg_text else svg_text
+    found = []
+    for m in re.finditer(r'<path([^>]*)>', body):
+        attrs = m.group(1)
+        if 'clip-rule' in attrs:
+            continue
+        d = re.search(r' d="([^"]*)"', attrs)
+        fill = re.search(r'fill="(rgb[^"]+)"', attrs)
+        if not d or not fill:
+            continue
+        n = [float(v) for v in NUM.findall(d.group(1))]
+        parts = [p for p in re.split(r'(?=M)', d.group(1)) if p.strip()]
+        head = any(len(NUM.findall(p)) == 6 for p in parts)
+        elbow = len(parts) in (5, 6) and len(n) <= 70
+        if not (head or elbow) or len(n) > 120:
+            continue
+        xs, ys = n[0::2], n[1::2]
+        if max(max(xs) - min(xs), max(ys) - min(ys)) < 8:
+            continue
+        pts = sorted({(round(x, 1), round(y, 1)) for x, y in zip(xs, ys)})
+        # where it points: the middle of each head (a triangle)
+        heads = set()
+        for p in parts:
+            v = [float(x) for x in NUM.findall(p)]
+            if len(v) == 6:
+                heads.add((round(sum(v[0::2]) / 3, 1), round(sum(v[1::2]) / 3, 1)))
+        found.append({'d': [d.group(1)], 'fill': fill.group(1), 'pts': set(pts), 'heads': heads})
+    # a branching arrow is drawn as a trunk and its branches, and lines that join as several: the ones that
+    # meet (a corner of one at a corner of another) are one arrow
+    groups = []
+    for f in found:
+        meets = [g for g in groups if any(abs(px - qx) < 1.6 and abs(py - qy) < 1.6 for px, py in f['pts'] for qx, qy in g['pts'])]
+        for g in meets:
+            groups.remove(g)
+            f['d'] += g['d']
+            f['pts'] |= g['pts']
+            f['heads'] |= g['heads']
+        groups.append(f)
+    out = []
+    for g in groups:
+        xs = [p[0] for p in g['pts']]
+        ys = [p[1] for p in g['pts']]
+        out.append({'d': ' '.join(g['d']), 'fill': g['fill'], 'pts': [list(p) for p in sorted(g['pts'])], 'heads': [list(h) for h in sorted(g['heads'])],
+                    'box': [min(xs), min(ys), round(max(xs) - min(xs), 1), round(max(ys) - min(ys), 1)]})
+    return out
+
+
+def numbered(svg_text, found, lines=()):
+    marks = ''.join(
+        f'<rect x="{a["box"][0]}" y="{a["box"][1]}" width="{a["box"][2]}" height="{a["box"][3]}" fill="none" stroke="#ffd60a" stroke-width="0.6" stroke-dasharray="2 1"/>'
+        for a in lines
+    ) + ''.join(
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#ff4d6d" stroke-width="0.8"/>'
+        f'<text x="{x + 1.5}" y="{y + 7}" font-size="7" font-family="Helvetica" fill="#ff4d6d" font-weight="700">{i}</text>'
+        for i, (x, y, w, h) in enumerate(found)
+    )
+    return svg_text.replace('</svg>', marks + '</svg>')
+
+
+# Figures 2a and 2b of Trading-R1 are one pipeline cut in two: what 2a ends with (the sampled data, and the
+# recommendation kept when it is correct) is what 2b starts from. They are put back together, 2a over 2b,
+# with the two links between them drawn in the line colour of the figures. The links cross once; the one on
+# top leaves a gap in the ground colour round it, so that the crossing reads as one line passing over another.
+JOINED = 'trading-r1-fig2-distillation'
+LINE = 'rgb(75.83%, 95.67%, 94.59%)'
+MARGIN = 14  # room on the left for the link that goes round to the recommendation
+GAP = 40  # between the two figures, for the links
+
+
+def inner(svg_text, prefix):
+    """The content of an SVG, with its ids prefixed so that two can live in one file."""
+    body = svg_text[svg_text.index('>', svg_text.index('<svg')) + 1 : svg_text.rindex('</svg>')]
+    body = re.sub(r'id="([^"]+)"', rf'id="{prefix}\1"', body)
+    body = re.sub(r'url\(#([^)]+)\)', rf'url(#{prefix}\1)', body)
+    return re.sub(r'href="#([^"]+)"', rf'href="#{prefix}\1"', body)
+
+
+def join(a_name, b_name, regions):
+    a_text, b_text = ((OUT / f'{n}.svg').read_text() for n in (a_name, b_name))
+    (aw, ah), (bw, bh) = regions[a_name]['size'], regions[b_name]['size']
+    A, B = regions[a_name]['regions'], regions[b_name]['regions']
+    oy = ah + GAP
+    W, H = MARGIN + max(aw, bw), oy + bh
+    shift = lambda r, dy: [round(r[0] + MARGIN, 1), round(r[1] + dy, 1), r[2], r[3]]
+
+    def arrow(x, y, dx, dy):  # a head at (x, y) pointing along (dx, dy)
+        px, py = -dy, dx
+        return f'<path d="M {x} {y} L {x - 4 * dx + 2.4 * px} {y - 4 * dy + 2.4 * py} L {x - 4 * dx - 2.4 * px} {y - 4 * dy - 2.4 * py} Z" fill="{LINE}"/>'
+
+    s_, k, bs, br = (shift(A['sample'], 0), shift(A['keep'], 0), shift(B['sample'], oy), shift(B['recommendation'], oy))
+    # the sampled data: down from 2a's box, across, and down into 2b's
+    sx, sy, ex = s_[0] + s_[2] / 2, s_[1] + s_[3], bs[0] + bs[2] * 0.42  # clear of the title over the box
+    y1 = ah + GAP * 0.7
+    data = f'M {sx} {sy} V {y1} H {ex} V {bs[1] - 1}'
+    # the kept recommendation: out of its right side, round the left edge, and into 2b's from the left
+    rx, ry = k[0] + k[2], k[1] + k[3] / 2
+    y2 = ah + GAP * 0.3
+    ty = br[1] + br[3] / 2
+    rec = f'M {rx} {ry} H {W - 4} V {y2} H 5 V {ty} H {br[0] - 1}'
+    links = (
+        f'<path d="{data}" fill="none" stroke="{LINE}" stroke-width="0.9"/>'
+        + arrow(ex, bs[1] - 1, 0, 1)
+        + f'<path d="{rec}" fill="none" stroke="rgb({GROUND[0] * 100:.2f}%, {GROUND[1] * 100:.2f}%, {GROUND[2] * 100:.2f}%)" stroke-width="4"/>'
+        + f'<path d="{rec}" fill="none" stroke="{LINE}" stroke-width="0.9"/>'
+        + arrow(br[0] - 1, ty, 1, 0)
+    )
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">'
+        f'<svg x="{MARGIN}" y="0" width="{aw}" height="{ah}" viewBox="0 0 {aw} {ah}">{inner(a_text, "a-")}</svg>'
+        f'<svg x="{MARGIN}" y="{oy}" width="{bw}" height="{bh}" viewBox="0 0 {bw} {bh}">{inner(b_text, "b-")}</svg>'
+        f'{links}</svg>'
+    )
+    (OUT / f'{JOINED}.svg').write_text(svg)
+    # the modules of 2b keep their names, but for the two it shares with 2a, which are 'b-sample' and 'b-recommendation'
+    joined = {rid: shift(r, 0) for rid, r in A.items()}
+    for rid, r in B.items():
+        joined[f'b-{rid}' if rid in ('sample', 'recommendation') else rid] = shift(r, oy)
+    moved = [
+        {
+            **a,
+            'box': [round(a['box'][0] + MARGIN, 1), round(a['box'][1] + dy, 1), a['box'][2], a['box'][3]],
+            'pts': [[round(x + MARGIN, 1), round(y + dy, 1)] for x, y in a['pts']],
+            'heads': [[round(x + MARGIN, 1), round(y + dy, 1)] for x, y in a['heads']],
+            'at': [MARGIN, dy],
+        }
+        for half, dy in ((regions[a_name], 0), (regions[b_name], oy))
+        for a in half['arrows']
+    ]
+    # the two links can be lit as lines, not boxes
+    return {'size': [W, H], 'regions': joined, 'arrows': moved, 'paths': {'link-data': data, 'link-recommendation': rec}}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    where = Path(sys.argv[sys.argv.index('--boxes') + 1]) if '--boxes' in sys.argv else None
+    listing = {}
+    for name, src in FIGURES.items():
+        if src.suffix == '.pdf':
+            out = OUT / f'{name}.svg'
+            dark_svg(src, out)
+            text = out.read_text()
+            size = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', text).groups()
+            listing[name] = {'size': [float(v) for v in size], 'boxes': boxes(text), 'arrows': arrows(text)}
+            if where:
+                where.mkdir(parents=True, exist_ok=True)
+                (where / f'{name}.svg').write_text(numbered(text, listing[name]['boxes'], listing[name]['arrows']))
+                subprocess.run(['rsvg-convert', '-w', '2400', '-b', '#0a0a0f', str(where / f'{name}.svg'), '-o', str(where / f'{name}.png')], check=True)
+        else:
+            out = OUT / f'{name}.png'
+            dark_png(src, out)
+            from PIL import Image
+
+            listing[name] = {'size': list(Image.open(out).size), 'boxes': [], 'arrows': []}
+        print(f'{name}: {out.relative_to(HERE.parent)}  {listing[name]["size"]}  {len(listing[name]["boxes"])} boxes')
+    regions = {
+        name: {
+            'size': info['size'],
+            'regions': {rid: snap(r, info['size'], info['boxes']) for rid, r in REGIONS.get(name, {}).items()},
+            'arrows': info['arrows'],
+        }
+        for name, info in listing.items()
+    }
+    regions[JOINED] = join('trading-r1-fig2a-thesis-sampling', 'trading-r1-fig2b-reasoning-distillation', regions)
+    print(f'{JOINED}: src/figures/dark/{JOINED}.svg  {regions[JOINED]["size"]}  (2a over 2b)')
+    (OUT / 'regions.json').write_text(json.dumps(regions, indent=1))
+    if where:
+        (where / 'boxes.json').write_text(json.dumps(listing, indent=1))
+
+
+if __name__ == '__main__':
+    main()

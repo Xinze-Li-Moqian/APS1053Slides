@@ -1,0 +1,17 @@
+# After GRPO
+
+<table className="text">
+  <thead>
+    <tr><th>Problem in GRPO</th><th>Method</th><th>Fix</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Length and std normalization add bias; wrong answers grow longer</td><td>Dr.&nbsp;GRPO</td><td>Remove both normalizations</td></tr>
+    <tr><td>Entropy collapse; groups with identical rewards give no signal</td><td>DAPO</td><td>Higher upper clip, dynamic sampling, and two other changes</td></tr>
+    <tr><td>Clipping drops updates for rare but important tokens</td><td>CISPO</td><td>Clip the importance weight instead of the update</td></tr>
+    <tr><td>Token-level ratios are noisy; large models can collapse</td><td>GSPO</td><td>Compute the ratio for the whole sequence</td></tr>
+  </tbody>
+</table>
+
+Other directions: DPO learns from preference pairs without sampling. On-policy distillation gets a signal at every token from a teacher model.
+
+<Source>Liu et al. (2025); Yu et al. (2025); MiniMax (2025); Zheng et al. (2025)</Source>

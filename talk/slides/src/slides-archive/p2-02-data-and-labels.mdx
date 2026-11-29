@@ -1,0 +1,17 @@
+# Trading-R1: Data and Labels
+
+## Data
+
+- Tauric-TR1-DB: about 100,000 samples, 14 tickers, January 2024 to May 2025. <span className="flag">We could not find a public release of this dataset.</span>
+- Each sample combines market data, fundamentals, news, sentiment, and macro indicators.
+
+## Labels
+
+- Five actions: strong sell, sell, hold, buy, strong buy.
+- Computed from returns over the next 3, 7, and 15 days, divided by recent volatility.
+
+## Trade-off
+
+- Labels are comparable across stocks, but they come from noisy short-term prices.
+
+<Source>Xiao et al., Trading-R1 (2025), Section 3</Source>

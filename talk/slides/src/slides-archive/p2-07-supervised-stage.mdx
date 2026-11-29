@@ -1,0 +1,16 @@
+# Trading-R1: Supervised Stage
+
+## Choice
+
+Training targets come from "reverse reasoning distillation": a proprietary reasoning model gives a final recommendation, and other LLMs reconstruct the reasoning that leads to it.
+
+## Reason
+
+- Proprietary models do not show their reasoning.
+- Expert-written theses would be too expensive at this scale.
+
+## Trade-off
+
+- The reasoning is written after the conclusion is known.
+
+<Source>Xiao et al., Trading-R1 (2025), Section 3</Source>

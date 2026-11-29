@@ -1,0 +1,8 @@
+# Trading-R1: Limitations
+
+- The test period (June to August 2024) lies inside the span of the training data (January 2024 to May 2025). It was held out, but it is not strictly out of sample.
+- Trading-R1 is not the best on every asset. On AAPL, AMZN, and META a general model has a higher return.
+- The training set is large-cap stocks in a rising market, which gives the model a long bias.
+- The authors report that mixed rewards can make training unstable, and that too much RL erodes the format learned in SFT.
+
+<Source>Xiao et al., Trading-R1 (2025), Sections 4–5 and Limitations</Source>

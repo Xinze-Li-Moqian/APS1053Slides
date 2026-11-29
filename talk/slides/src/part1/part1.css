@@ -1,0 +1,316 @@
+/* The bar along the top of a walkthrough page and the panel that says what a stop is about
+   (pages/FigureWalk.jsx). The panels are dark glass with nearly square corners. The styles of the Hairline
+   drawing that the walkthroughs used before are kept in archive/hairline/part1.css. */
+
+/* ---------- the bar along the top ---------- */
+.p1-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 52px;
+  padding: 0 20px;
+  background: linear-gradient(#0a0a0f 55%, rgb(10 10 15 / 0%));
+  font-size: 14px;
+}
+
+.p1-bar a {
+  color: #79b8db;
+  text-decoration: none;
+}
+
+.p1-bar > b {
+  color: #f5f5f7;
+  font-weight: 700;
+}
+
+.p1-bar nav {
+  display: flex;
+  gap: 2px;
+  margin-left: 12px;
+}
+
+.p1-bar button {
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #8e8e93;
+  font: 14px var(--sans);
+  cursor: pointer;
+}
+
+.p1-bar nav button {
+  padding: 6px 11px;
+}
+
+.p1-bar nav button:hover {
+  color: #ededed;
+}
+
+.p1-bar nav button.on {
+  background: #223844;
+  color: #f5f5f7;
+}
+
+.p1-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #8e8e93;
+}
+
+.p1-steps button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #686873;
+  color: #ededed;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.p1-steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.p1-steps span {
+  min-width: 62px;
+  text-align: center;
+}
+
+/* ---------- the panel ---------- */
+.p1-panel {
+  position: absolute;
+  padding: 16px 18px 12px;
+  border: 1px solid #34343a;
+  border-radius: 2px;
+  background: #0c0c12;
+}
+
+.p1-panel.side {
+  top: 62px;
+  left: 20px;
+  width: 600px;
+}
+
+.p1-panel.bottom {
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
+}
+
+.p1-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.p1-head b {
+  font-weight: 700;
+  color: #f5f5f7;
+}
+
+.p1-panel.bottom .p1-body {
+  display: grid;
+  column-gap: 24px;
+  align-items: start;
+}
+
+.p1-col > :first-child {
+  margin-top: 0;
+}
+
+.p1-col > :last-child {
+  margin-bottom: 0;
+}
+
+.p1-panel h4 {
+  margin: 14px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #79b8db;
+}
+
+.p1-panel p,
+.p1-panel li {
+  font-size: 17px;
+  line-height: 1.42;
+  color: #dcdce2;
+}
+
+.p1-panel p {
+  margin: 0 0 12px;
+}
+
+.p1-panel .p1-flag {
+  color: #ff7b72;
+  font-weight: 600;
+}
+
+.p1-panel ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.p1-panel li {
+  margin-bottom: 6px;
+}
+
+.p1-panel li::marker {
+  color: #79b8db;
+}
+
+.p1-panel code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+.p1-panel p code,
+.p1-panel li code {
+  color: #a5d6ff;
+}
+
+.p1-panel pre {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid #34343a;
+  border-radius: 2px;
+  background: #1e1e1e;
+  color: #ededed;
+  font-family: var(--mono);
+  font-size: 13.2px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.p1-panel pre code {
+  font-size: inherit;
+}
+
+.p1-panel pre .tok-keyword {
+  color: #ff7b72;
+}
+
+.p1-panel pre .tok-def,
+.p1-panel pre .tok-call {
+  color: #d2a8ff;
+}
+
+.p1-panel pre .tok-def {
+  font-weight: 600;
+}
+
+.p1-panel pre .tok-string {
+  color: #a5d6ff;
+}
+
+.p1-panel pre .tok-field {
+  color: #ffa657;
+}
+
+.p1-panel pre .tok-number {
+  color: #79c0ff;
+}
+
+.p1-panel pre .tok-comment {
+  color: #8b949e;
+}
+
+.p1-panel table {
+  width: 100%;
+  margin: 0 0 12px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #dcdce2;
+}
+
+.p1-panel th,
+.p1-panel td {
+  padding: 7px 18px 7px 0;
+  border-bottom: 1px solid #34343a;
+  text-align: left;
+  vertical-align: top;
+}
+
+.p1-panel th {
+  border-bottom-color: #686873;
+  color: #f5f5f7;
+  font-weight: 700;
+}
+
+.p1-panel table.numeric {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.p1-panel table.numeric th:not(:first-child),
+.p1-panel table.numeric td:not(:first-child) {
+  text-align: right;
+}
+
+/* a figure from the paper: on white, as it was drawn; a click enlarges it */
+.p1-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+  padding: 8px;
+  border-radius: 2px;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.p1-logo {
+  display: inline-block;
+  height: 22px;
+  width: auto;
+  margin: 0 2px 0 4px;
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: #fff;
+  vertical-align: -9px;
+  box-sizing: content-box;
+}
+
+.p1-logo.python {
+  height: 26px;
+  padding: 1px 2px 1px 6px;
+}
+
+.p1-source {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8e8e93;
+}
+
+.p1-zoom {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: rgb(0 0 0 / 82%);
+  cursor: zoom-out;
+}
+
+.p1-zoom img {
+  max-width: 100%;
+  max-height: 100%;
+  padding: 16px;
+  border-radius: 2px;
+  background: #fff;
+}

@@ -1,0 +1,168 @@
+/* A walk through the figures of a paper (pages/FigureWalk.jsx): the figures on the dark ground, their modules lit
+   or dimmed, a panel beside or under them. The bar and the panel are those of part1.css. */
+.viewport.fw,
+.fw .stage {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* a figure moves and grows from one stop to the next */
+.fw-fig {
+  position: absolute;
+  transition:
+    left 0.55s cubic-bezier(0.3, 0.7, 0.2, 1),
+    top 0.55s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.55s cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation: fw-in 0.45s ease both;
+}
+
+.fw-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.fw-fig svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* what is not lit sinks into the ground */
+.fw-dim {
+  fill: var(--paper);
+  fill-opacity: 0.72;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.fw-mark {
+  fill: none;
+  stroke-width: 2.4px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 5px currentColor);
+  pointer-events: none;
+  animation: fw-mark 0.5s ease both;
+}
+
+/* a line of the figure, lit along its length */
+.fw-line {
+  fill: none;
+  stroke-width: 2.4px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px currentColor);
+  pointer-events: none;
+  stroke-dasharray: 4000;
+  animation: fw-draw 0.9s ease both;
+}
+
+@keyframes fw-draw {
+  from {
+    stroke-dashoffset: 4000;
+  }
+}
+
+/* an arrow of the figure between two lit modules */
+.fw-arrow {
+  filter: drop-shadow(0 0 3px currentColor);
+  pointer-events: none;
+  animation: fw-in 0.6s ease both;
+}
+
+/* every module is a button */
+.fw-spot {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: stroke 0.15s ease, fill 0.15s ease;
+}
+
+.fw-spot:hover {
+  fill: rgb(255 255 255 / 5%);
+  stroke: rgb(237 237 237 / 55%);
+}
+
+@keyframes fw-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fw-mark {
+  from {
+    opacity: 0;
+    stroke-width: 6px;
+  }
+}
+
+/* the panel: along the bottom, on the left the height of the page, or on the left just as tall as it needs */
+.fw-panel.side {
+  width: 560px;
+  max-height: calc(100% - 82px);
+  overflow: hidden;
+}
+
+.fw-panel.detail {
+  top: 62px;
+  left: 20px;
+  width: 560px;
+}
+
+.fw-panel.bottom {
+  max-height: 58%;
+}
+
+.fw-panel .p1-body {
+  column-gap: 28px;
+}
+
+/* formulas that open under the main figure, in place of a figure */
+.fw-formulas {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: 10px;
+  overflow: hidden;
+  animation: fw-in 0.45s ease both;
+}
+
+.fw-formula.wide {
+  grid-column: 1 / -1;
+}
+
+.fw-formula {
+  padding: 8px 16px 6px;
+  border: 1px solid #34343a;
+  border-radius: 2px;
+  background: #0c0c12;
+}
+
+.fw-formula h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #79b8db;
+}
+
+.fw-math {
+  color: #ededed;
+  font-size: 15px;
+  overflow: hidden;
+}
+
+.fw-math .katex-display {
+  margin: 6px 0 4px;
+}
+
+.p1-panel .fw-math {
+  font-size: 16px;
+}
