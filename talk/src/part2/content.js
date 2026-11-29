@@ -574,11 +574,8 @@ export const CARDS = {
           [
             { math: tex`J_{\mathrm{PPO}}(\theta) = \mathbb{E}_{y \sim \pi_{\theta_{\text{old}}}}\Big[\frac{1}{|y|}\sum_{t=1}^{|y|}\min\big(\rho_t(\theta)\,\hat A_t,\ \mathrm{clip}(\rho_t(\theta),\,1-\epsilon,\,1+\epsilon)\,\hat A_t\big)\Big]` },
             { p: 'The objective $L$ of page 4, with the ratio clipped to $[1-\\epsilon,\\, 1+\\epsilon]$ (often $\\epsilon = 0.2$). Once a token has moved that far, moving it further gains nothing, and its gradient is 0. So the $K$ steps on one batch stay small. $\\hat A_t$ is an estimate of the advantage of token $t$.' },
-            { h: 'Remaining problem' },
-            { ul: [
-              '$\\hat A_t$ comes from a value network, usually as large as the policy itself.',
-              'For long texts with one reward at the end, a value for every token is hard to learn, and the memory cost doubles.',
-            ] },
+            { h: 'Still open' },
+            { p: 'Where $\\hat A_t$, the advantage of one token, comes from; and what keeps the policy from drifting far from the SFT model over many batches. In PPO for language models: a critic $V_\\phi$ and a KL penalty.' },
           ],
           [
             { h: 'The two cases' },
@@ -593,17 +590,67 @@ export const CARDS = {
         source: 'Schulman et al. (2017)',
       },
       {
-        title: '6. GRPO: the group is the baseline',
+        title: '6. PPO for language models: the critic $V_\\phi$ and the KL penalty',
+        cols: [
+          [
+            { h: 'The critic' },
+            { p: 'The baseline of page 3, now for every token: a second network predicts, from the prefix, the reward the output will end with.' },
+            { math: tex`V_\phi(x, y_{<t}) \approx \mathbb{E}_{y_t, y_{t+1}, \ldots \sim \pi_\theta}\big[R(x, y) \mid x, y_{<t}\big]` },
+            { p: 'It is trained by regression on the rewards that come in. Each token then gets its own advantage (GAE); with $\\gamma = \\lambda = 1$, one reward at the end, and the KL term left aside:' },
+            { math: tex`\hat A_t = R(x, y) - V_\phi(x, y_{<t})` },
+          ],
+          [
+            { h: 'The KL penalty' },
+            { p: 'A reward can be gamed: text that scores well and reads badly. So each token pays for moving away from the SFT model $\\pi_{\\text{ref}}$:' },
+            { math: tex`r_t = -\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})} + \mathbf{1}[t = |y|]\, R(x, y)` },
+            { p: 'Summed over the output, the penalty is $\\beta$ times a sample estimate of $D_{\\mathrm{KL}}(\\pi_\\theta \\,\\|\\, \\pi_{\\text{ref}})$. It enters through the reward, and so through $V_\\phi$ and $\\hat A_t$.' },
+          ],
+        ],
+        source: 'Ouyang et al. (2022), InstructGPT; GAE: Schulman et al. (2016)',
+      },
+      {
+        title: '7. The engineering problem: four models',
+        cols: [
+          [
+            { table: {
+              head: ['Model', 'Used for', 'During RL'],
+              rows: [
+                ['Policy $\\pi_\\theta$', 'writes the outputs', 'trained'],
+                ['Reference $\\pi_{\\text{ref}}$', 'the KL penalty', 'frozen'],
+                ['Reward model', '$R(x, y)$, when the reward is learned', 'frozen'],
+                ['Critic $V_\\phi$', 'the advantages $\\hat A_t$', 'trained'],
+              ],
+            } },
+            { p: 'Two are trained, each with weights, gradients and optimizer states. The critic is usually as large as the policy, so it roughly doubles the memory and compute of training.' },
+          ],
+          [
+            { h: 'And the critic is hard to learn' },
+            { ul: [
+              'It must give a value at every token, but the only signal is one reward at the end of a long output.',
+              'A wrong $V_\\phi$ gives wrong advantages: the policy is pushed with noise, or the wrong way.',
+            ] },
+            { h: 'The question' },
+            { p: 'Can the baseline come without a network?' },
+          ],
+        ],
+        grid: '1.2fr 1fr',
+        source: 'Shao et al., DeepSeekMath (2024), Section 4.1',
+      },
+      {
+        title: '8. GRPO: the group is the baseline',
         blocks: [
           { p: 'For each input $x$, sample a group of $G$ outputs $y^{(1)}, \\ldots, y^{(G)} \\sim \\pi_{\\theta_{\\text{old}}}(\\cdot \\mid x)$, score each, $R_i = R(x, y^{(i)})$, and compare each output with its own group:' },
           { math: tex`\hat A_i = \frac{R_i - \mathrm{mean}(R_1, \ldots, R_G)}{\mathrm{std}(R_1, \ldots, R_G)}, \qquad \rho_{i,t}(\theta) = \frac{\pi_\theta(y^{(i)}_t \mid x, y^{(i)}_{<t})}{\pi_{\theta_{\text{old}}}(y^{(i)}_t \mid x, y^{(i)}_{<t})}` },
           { math: tex`J_{\mathrm{GRPO}}(\theta) = \mathbb{E}\Big[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|y^{(i)}|}\sum_{t=1}^{|y^{(i)}|}\min\big(\rho_{i,t}\,\hat A_i,\ \mathrm{clip}(\rho_{i,t}, 1-\epsilon, 1+\epsilon)\,\hat A_i\big)\Big] - \beta\, D_{\mathrm{KL}}\big(\pi_\theta \,\|\, \pi_{\text{ref}}\big)` },
-          { p: 'The clipped steps of PPO with no value network: every token of output $i$ gets the same advantage $\\hat A_i$. The KL term, weighted by $\\beta$, keeps the policy near the SFT model $\\pi_{\\text{ref}}$.' },
+          { ul: [
+            'No critic: the mean reward of the group replaces $V_\\phi$, and every token of output $i$ gets the same $\\hat A_i$. Of the four models, three remain; the trained critic is the one removed.',
+            'The KL penalty leaves the reward and enters the objective directly, so it no longer passes through $\\hat A_i$.',
+          ] },
         ],
         source: 'Xiao et al., Trading-R1 (2025), Section 3, which writes $q$, $o_i$ and $r$ for both the reward and the ratio; Shao et al., DeepSeekMath (2024)',
       },
       {
-        title: '7. An example: one group of five',
+        title: '9. An example: one group of five',
         cols: [
           [
             { p: 'One input $x$ whose true label is BUY. Five sampled decisions, scored with the decision matrix of Stage III alone:' },
@@ -631,7 +678,7 @@ export const CARDS = {
         source: 'Illustrative group; rewards from the decision matrix of Xiao et al., Trading-R1 (2025), Appendix',
       },
       {
-        title: '8. Why Trading-R1 uses GRPO',
+        title: '10. Why Trading-R1 uses GRPO',
         cols: [
           [
             { h: 'Reason' },

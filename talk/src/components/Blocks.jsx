@@ -33,6 +33,8 @@ const CITED = {
   'DeepSeekMath (2024)': '2402.03300',
   'LoRA (2021)': '2106.09685',
   'Schulman et al. (2017)': '1707.06347',
+  'Schulman et al. (2016)': '1506.02438',
+  'Ouyang et al. (2022)': '2203.02155',
 };
 const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CITE = new RegExp(`(${['arXiv:\\d{4}\\.\\d{4,5}', ...Object.keys(CITED).map(escape)].join('|')})`); // one group only, for split
