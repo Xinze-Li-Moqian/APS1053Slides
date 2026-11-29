@@ -183,7 +183,7 @@ export const STOPS = [
   // ---------- Harness ----------
   {
     id: 'harness',
-    chapter: 'Harness',
+    chapter: 'FinanceHarness',
     title: 'FinanceHarness: design',
     layout: 'side',
     mark: { accent: HARNESS, sft: ['training'] },
