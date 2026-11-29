@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Block } from './Blocks.jsx';
+import { Block, Rich } from './Blocks.jsx';
 import { CardContext, useCard } from './cardContext.js';
 import { CardLink } from './CardLink.jsx';
 import './card.css';
@@ -30,7 +30,8 @@ export { CardLink, useCard };
  *     ... text with [FutureX](card:futurex), or <CardLink card="futurex">FutureX</CardLink> ...
  *   </CardProvider>
  *
- * The blocks are those of Blocks.jsx (text, lists, tables, TeX, code, pictures). `resetKey`: a card left open
+ * The blocks are those of Blocks.jsx (text, lists, tables, TeX, code, pictures); in text, table cells and
+ * the source, $...$ is inline TeX. `resetKey`: a card left open
  * closes when it changes (a page passes it the stop it is on). useCard() gives { open, close, has } for
  * opening a card in other ways. In a walk (pages/FigureWalk.jsx) the cards are the CARDS of its content.
  */
@@ -123,7 +124,7 @@ function Card({ card, page, onPage, onClose, onZoom }) {
           </div>
         </div>
         <div className="card-foot">
-          <span className="card-source">{slide.source}</span>
+          <span className="card-source">{slide.source && <Rich text={slide.source} />}</span>
           {last > 0 && (
             <div className="card-steps">
               <button type="button" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Back">

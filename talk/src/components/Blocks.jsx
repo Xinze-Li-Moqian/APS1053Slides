@@ -7,19 +7,30 @@ import langgraphLogo from '../figures/langgraph-logo.svg';
 // What a panel or a card says, as a list of blocks:
 //   { h } a small heading      { p } a paragraph       { ul } a list        { flag } our remark, in red
 //   { math } TeX               { code, lang }          { fig, ratio, alt } a picture (a click enlarges it)
-//   { table: { head, rows, numeric } }                 { tech } the sentence with the Python and LangGraph logos
-// In text, `backticks` mark code and [words](card:id) is a link that opens a card (components/Card.jsx).
+//   { table: { head, rows, numeric, className } }                 { tech } the sentence with the Python and LangGraph logos
+// In text (and table cells), `backticks` mark code, $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx).
 
 /** A formula in TeX, typeset. */
 export function Formula({ tex, className = 'fw-math' }) {
   return <div className={className} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { displayMode: true, throwOnError: false }) }} />;
 }
 
+/** TeX inside a line of text. */
+function InlineMath({ tex }) {
+  return <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+}
+
 const LINK = /\[([^\]]+)\]\(card:([\w-]+)\)/g;
 
 /** Text with `code` between backticks, and [links](card:id) to cards. */
 export function Rich({ text }) {
-  const code = (part, key) => part.split('`').map((bit, i) => (i % 2 ? <code key={`${key}-${i}`}>{bit}</code> : bit));
+  // `code` and $inline TeX$
+  const code = (part, key) =>
+    part.split(/(`[^`]+`|\$[^$]+\$)/).map((bit, i) => {
+      if (bit.startsWith('`') && bit.endsWith('`') && bit.length > 1) return <code key={`${key}-${i}`}>{bit.slice(1, -1)}</code>;
+      if (bit.startsWith('$') && bit.endsWith('$') && bit.length > 1) return <InlineMath key={`${key}-${i}`} tex={bit.slice(1, -1)} />;
+      return bit;
+    });
   const out = [];
   let last = 0;
   for (const m of text.matchAll(LINK)) {
@@ -77,13 +88,15 @@ export function Block({ block, onZoom }) {
     );
   }
   if (block.table) {
-    const { head, rows, numeric } = block.table;
+    const { head, rows, numeric, className } = block.table;
     return (
-      <table className={numeric ? 'numeric' : undefined}>
+      <table className={[numeric && 'numeric', className].filter(Boolean).join(' ') || undefined}>
         <thead>
           <tr>
             {head.map((cell, i) => (
-              <th key={i}>{cell}</th>
+              <th key={i}>
+                <Rich text={cell} />
+              </th>
             ))}
           </tr>
         </thead>
@@ -91,7 +104,9 @@ export function Block({ block, onZoom }) {
           {rows.map((row) => (
             <tr key={row[0]}>
               {row.map((cell, i) => (
-                <td key={i}>{cell}</td>
+                <td key={i}>
+                  <Rich text={cell} />
+                </td>
               ))}
             </tr>
           ))}
