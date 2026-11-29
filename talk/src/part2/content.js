@@ -168,8 +168,11 @@ export const STOPS = [
     mark: SFT,
     tone: 'sft',
     detail: { fig: 'sft', mark: ['sample', 'model', 'lora', 'example'] },
-    blocks: [{ p: 'Trading-R1 is fine-tuned with LoRA: the pre-trained weights stay fixed and a small low-rank update is learned. The examples are cases of system prompt, user input, and the assistant output to imitate.' }],
-    source: `Figure 3 of ${PAPER}`,
+    blocks: [
+      { p: 'Each stage starts with [supervised fine-tuning](card:sft): the model learns to reproduce the distilled theses, token by token.' },
+      { p: 'It is fine-tuned with [LoRA](card:lora): the pre-trained weights stay fixed and a small low-rank update is learned. The examples are cases of system prompt, user input, and the assistant output to imitate.' },
+    ],
+    source: `Figure 3 and Section 3 of ${PAPER}`,
   },
   {
     id: 'sft-output',
@@ -286,6 +289,195 @@ export const STOPS = [
 
 // Asides that a link in the text opens over the page (components/Card.jsx).
 export const CARDS = {
+  sft: {
+    kicker: 'Background',
+    title: 'Supervised fine-tuning',
+    slides: [
+      {
+        title: '1. Notation',
+        blocks: [
+          { table: {
+            className: 'symbols',
+            head: ['Symbol', 'Meaning'],
+            rows: [
+              ['$\\mathcal{D}_{\\text{SFT}} = \\{(x^{(n)}, y^{(n)})\\}_{n=1}^{N}$', '$N$ training pairs: an input and the output to imitate (in Trading-R1, a distilled thesis)'],
+              ['$x$', 'an input: the prompt, here sampled market data'],
+              ['$y = (y_1, \\ldots, y_{|y|})$', 'the target output, a sequence of $|y|$ tokens'],
+              ['$y_{<t}$', 'the target tokens before position $t$'],
+              ['$\\mathcal{V}$', 'the vocabulary: every token the model can write'],
+              ['$\\pi_\\theta(v \\mid x, y_{<t})$', 'the probability the model gives to token $v \\in \\mathcal{V}$ at position $t$'],
+            ],
+          } },
+          { math: tex`\pi_\theta(y \mid x) = \prod_{t=1}^{|y|} \pi_\theta(y_t \mid x, y_{<t})` },
+        ],
+        source: 'Notation of this card, the same as the GRPO card',
+      },
+      {
+        title: '2. The objective: predict the next token of the target',
+        cols: [
+          [
+            { math: tex`\mathcal{L}_{\text{SFT}}(\theta) = -\,\mathbb{E}_{(x, y) \sim \mathcal{D}_{\text{SFT}}}\Big[\frac{1}{|y|}\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t})\Big]` },
+            { p: 'Minimizing it maximizes the likelihood of the targets. At each position it is the cross-entropy between the model\'s distribution over $\\mathcal{V}$ and the one-hot target $y_t$.' },
+          ],
+          [
+            { h: 'Teacher forcing' },
+            { p: 'Every position is conditioned on the target prefix $y_{<t}$, not on what the model itself would have written, so all $|y|$ positions are trained in one pass.' },
+            { h: 'Only the answer counts' },
+            { p: 'The loss is summed over the tokens of $y$; the tokens of $x$ (system prompt and market data) are masked out.' },
+          ],
+        ],
+        source: 'Standard maximum-likelihood fine-tuning',
+      },
+      {
+        title: '3. One token, before and after',
+        cols: [
+          [
+            { p: 'The target thesis ends with "DECISION: BUY". At the position of BUY, the loss is $-\\log \\pi_\\theta(\\text{BUY} \\mid x, y_{<t})$:' },
+            { table: {
+              head: ['', '$\\pi_\\theta(\\text{BUY} \\mid x, y_{<t})$', 'loss'],
+              rows: [
+                ['before training', '0.20', '$-\\log 0.20 = 1.61$'],
+                ['after training', '0.90', '$-\\log 0.90 = 0.11$'],
+              ],
+            } },
+          ],
+          [
+            { ul: [
+              'The gradient raises the probability of the target token and lowers every other token of $\\mathcal{V}$ at that position.',
+              'Every token of the thesis gives such a signal: thousands per example, against one number per output in RL.',
+              'The model learns whatever the targets contain, mistakes included.',
+            ] },
+          ],
+        ],
+        source: 'Illustrative probabilities',
+      },
+      {
+        title: '4. SFT and RL, side by side',
+        blocks: [
+          { math: tex`\nabla_\theta \mathcal{L}_{\text{SFT}} = -\,\mathbb{E}_{(x, y) \sim \mathcal{D}_{\text{SFT}}}\big[\nabla_\theta \log \pi_\theta(y \mid x)\big] \qquad \nabla_\theta J_{\text{RL}} = \mathbb{E}_{x,\; y \sim \pi_\theta}\big[R(x, y)\,\nabla_\theta \log \pi_\theta(y \mid x)\big]` },
+          { p: 'The same direction, $\\nabla_\\theta \\log \\pi_\\theta(y \\mid x)$: SFT pushes up a given target with weight 1; RL pushes up the model\'s own samples, weighted by their reward.' },
+          { table: {
+            head: ['', 'SFT', 'RL (GRPO)'],
+            rows: [
+              ['Needs', 'a target output for every input', 'a reward for any output'],
+              ['Signal', 'one per token of the target', 'one per sampled output'],
+              ['Beyond its data', 'no: it imitates its targets', 'yes, wherever the reward is right'],
+              ['Role in Trading-R1', 'warm start of each stage', 'refines what SFT set up'],
+            ],
+          } },
+        ],
+        source: 'Comparison of the two objectives; roles from Xiao et al., Trading-R1 (2025), Section 3',
+      },
+      {
+        title: '5. SFT in Trading-R1',
+        cols: [
+          [
+            { ul: [
+              'Targets: theses made by reverse reasoning distillation, each paired with the market data it was written from.',
+              'One SFT warm start per stage, with targets made for that stage: structure, then claims, then decisions.',
+              'Backbone: Qwen3-4B, already tuned for reasoning.',
+              'Inputs of 20 to 30 thousand tokens; theses of 6 to 8 thousand.',
+              'Trained with [LoRA](card:lora) on one server of 8 H100 GPUs.',
+            ] },
+          ],
+          [
+            { h: 'Why a warm start' },
+            { p: 'Without it, the authors report that models overfit to superficial heuristics, forget the structure of earlier stages, and write brittle theses.' },
+            { flag: 'The paper gives no loss, learning rate, or number of epochs for SFT.' },
+          ],
+        ],
+        source: 'Xiao et al., Trading-R1 (2025), Sections 3 and 4',
+      },
+    ],
+  },
+  lora: {
+    kicker: 'Background',
+    title: 'LoRA: low-rank adaptation',
+    slides: [
+      {
+        title: '1. Notation',
+        blocks: [
+          { p: 'Inside the network, one weight matrix at a time. (Here $u$ is the input of a layer, not the prompt $x$.)' },
+          { table: {
+            className: 'symbols',
+            head: ['Symbol', 'Meaning'],
+            rows: [
+              ['$W_0 \\in \\mathbb{R}^{d \\times k}$', 'a pre-trained weight matrix, for example a projection in attention'],
+              ['$u \\in \\mathbb{R}^{k}$, $h \\in \\mathbb{R}^{d}$', 'the input and the output of that layer: $h = W_0 u$'],
+              ['$\\Delta W \\in \\mathbb{R}^{d \\times k}$', 'the change that fine-tuning makes to $W_0$'],
+              ['$r \\ll \\min(d, k)$', 'the rank of the change'],
+              ['$B \\in \\mathbb{R}^{d \\times r}$, $A \\in \\mathbb{R}^{r \\times k}$', 'two small matrices whose product is the change'],
+              ['$\\alpha$', 'a constant that scales the change'],
+            ],
+          } },
+        ],
+        source: 'Notation of Hu et al., LoRA (2021)',
+      },
+      {
+        title: '2. Freeze the weights, learn a low-rank change',
+        cols: [
+          [
+            { math: tex`h = W_0\,u + \Delta W\,u = W_0\,u + \frac{\alpha}{r}\,B A\,u` },
+            { ul: [
+              '$W_0$ is frozen: no gradient, no optimizer state.',
+              'Only $A$ and $B$ are trained.',
+              'The product $BA$ has rank at most $r$.',
+            ] },
+          ],
+          [
+            { h: 'Start from no change' },
+            { math: tex`A \sim \mathcal{N}(0, \sigma^2), \qquad B = 0 \quad\Rightarrow\quad \Delta W = BA = 0` },
+            { p: 'At the first step the model is exactly the pre-trained one; the change grows from zero. These are the labels in Figure 3 of Trading-R1.' },
+          ],
+        ],
+        source: 'Hu et al., LoRA (2021); Figure 3 of Xiao et al., Trading-R1 (2025)',
+      },
+      {
+        title: '3. How much smaller',
+        cols: [
+          [
+            { math: tex`\underbrace{d \times k}_{\text{full update}} \qquad\text{against}\qquad \underbrace{r\,(d + k)}_{\text{LoRA}}` },
+            { table: {
+              numeric: true,
+              head: ['For $d = k = 4096$', 'Parameters', 'Share'],
+              rows: [
+                ['full $\\Delta W$', '16,777,216', '100%'],
+                ['LoRA, $r = 64$', '524,288', '3.1%'],
+                ['LoRA, $r = 16$', '131,072', '0.8%'],
+                ['LoRA, $r = 8$', '65,536', '0.4%'],
+              ],
+            } },
+          ],
+          [
+            { ul: [
+              'Fewer trained parameters means less memory for gradients and optimizer states: the reason long inputs fit on fewer GPUs.',
+              'After training, $W = W_0 + \\frac{\\alpha}{r} BA$ can be merged: the model runs as fast as before.',
+              'One base model can keep several small adapters, for example one per stage.',
+            ] },
+          ],
+        ],
+        source: 'Illustrative sizes; Hu et al., LoRA (2021)',
+      },
+      {
+        title: '4. Why it works, and what it costs',
+        cols: [
+          [
+            { h: 'Why' },
+            { p: 'Hu et al. find that the change fine-tuning needs has a low "intrinsic rank": a small $r$ recovers most of what full fine-tuning gives, on their tasks.' },
+          ],
+          [
+            { h: 'Trade-off' },
+            { ul: [
+              'A rank-$r$ change cannot express everything a full update can; a large shift of behaviour may need a larger $r$ or full fine-tuning.',
+              'The rank, $\\alpha$, and which matrices get adapters are choices to tune.',
+            ] },
+            { flag: 'Trading-R1 does not report its rank, its α, or which layers carry adapters, nor whether the RL stage also used LoRA.' },
+          ],
+        ],
+        source: 'Hu et al., LoRA (2021); Xiao et al., Trading-R1 (2025), Sections 3 and 4',
+      },
+    ],
+  },
   grpo: {
     kicker: 'Background',
     title: 'From a reward to GRPO',
