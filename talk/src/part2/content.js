@@ -192,8 +192,11 @@ export const STOPS = [
     mark: RFT,
     tone: 'rft',
     detail: { fig: 'rl', mark: ['sample', 'model', 'thesis', 'proposals', 'actions'] },
-    blocks: [{ p: 'From sampled data, Trading-R1 writes a thesis and a transaction proposal: strong buy, buy, hold, sell, or strong sell.' }],
-    source: `Figure 4 of ${PAPER}`,
+    blocks: [
+      { p: 'From sampled data, Trading-R1 writes a thesis and a transaction proposal: strong buy, buy, hold, sell, or strong sell.' },
+      { p: 'Each output gets one reward, and the model is updated with [GRPO](card:grpo): how a reward becomes a training signal, from the simplest rule to the one Trading-R1 uses.' },
+    ],
+    source: `Figure 4 and Section 3 of ${PAPER}`,
   },
   {
     id: 'rft-reward',
@@ -280,6 +283,136 @@ export const STOPS = [
     source: `Figure 1 of ${PAPER}`,
   },
 ];
+
+// Asides that a link in the text opens over the page (components/Card.jsx).
+export const CARDS = {
+  grpo: {
+    kicker: 'Background',
+    title: 'From a reward to GRPO',
+    slides: [
+      {
+        title: '1. The setting',
+        cols: [
+          [
+            { p: 'The LLM is a policy: given an input q, it samples an output o (a thesis and a decision) with probability π_θ(o | q).' },
+            { p: 'A reward R(o) scores the whole output once it is finished: in Trading-R1, structure, evidence, and decision.' },
+            { p: 'Training should make high-reward outputs more likely. The sampling cannot be differentiated through, so the gradient has to be estimated from samples.' },
+          ],
+          [
+            { h: 'Goal' },
+            { math: tex`J(\theta) = \mathbb{E}_{o \sim \pi_\theta(\cdot \mid q)}\big[R(o)\big]` },
+          ],
+        ],
+        source: 'Standard policy-gradient setting',
+      },
+      {
+        title: '2. The simplest rule: REINFORCE',
+        cols: [
+          [
+            { math: tex`\nabla_\theta J = \mathbb{E}_{o \sim \pi_\theta}\big[\,R(o)\;\nabla_\theta \log \pi_\theta(o \mid q)\,\big]` },
+            { p: 'Sample an output, then push up the log-probability of each of its tokens in proportion to its reward.' },
+          ],
+          [
+            { h: 'Problem' },
+            { ul: [
+              'High variance: the estimate swings from sample to sample.',
+              'If every reward is positive, every output is pushed up, the bad ones only less: the signal is in the differences, which the rule does not isolate.',
+            ] },
+          ],
+        ],
+        source: 'Williams (1992)',
+      },
+      {
+        title: '3. Subtract a baseline',
+        cols: [
+          [
+            { math: tex`\nabla_\theta J = \mathbb{E}\big[\,(R(o) - b(q))\;\nabla_\theta \log \pi_\theta(o \mid q)\,\big], \qquad A = R(o) - b(q)` },
+            { p: 'Any baseline b that does not depend on the output leaves the gradient unbiased, and lowers its variance. The advantage A asks: was this output better or worse than expected?' },
+          ],
+          [
+            { h: 'Actor-critic' },
+            { p: 'The best baseline is the expected reward of the input, V(q). A second network, the critic, learns it.' },
+            { h: 'Problem' },
+            { ul: ['A second network to train.', 'One large step can still wreck the policy.'] },
+          ],
+        ],
+        source: 'Sutton and Barto, Reinforcement Learning (2018), Chapter 13',
+      },
+      {
+        title: '4. PPO: small, clipped steps',
+        blocks: [
+          { math: tex`J_{\mathrm{PPO}}(\theta) = \mathbb{E}_t\Big[\min\big(r_t(\theta)\,\hat A_t,\ \mathrm{clip}(r_t(\theta),\,1-\epsilon,\,1+\epsilon)\,\hat A_t\big)\Big], \qquad r_t(\theta) = \frac{\pi_\theta(o_t \mid q, o_{<t})}{\pi_{\theta_{\text{old}}}(o_t \mid q, o_{<t})}` },
+          { p: 'The ratio r_t measures how far the new policy has moved from the one that sampled the output. Clipping it to [1 − ε, 1 + ε] takes away any gain from moving further, so each update stays small.' },
+          { h: 'Remaining problem' },
+          { ul: [
+            'The advantage per token still comes from a value network, usually as large as the policy itself.',
+            'For long texts with one reward at the end, a value for every token is hard to learn, and the memory cost doubles.',
+          ] },
+        ],
+        source: 'Schulman et al. (2017)',
+      },
+      {
+        title: '5. GRPO: the group is the baseline',
+        blocks: [
+          { p: 'For each input, sample a group of G outputs from the old policy, score each one, and compare each output with its own group:' },
+          { math: tex`\hat A_i = \frac{r_i - \mathrm{mean}(r_1, \ldots, r_G)}{\mathrm{std}(r_1, \ldots, r_G)}` },
+          { math: tex`J_{\mathrm{GRPO}}(\theta) = \mathbb{E}\Big[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\min\big(r^{(i)}_t \hat A_{i,t},\ \mathrm{clip}(r^{(i)}_t, 1-\epsilon, 1+\epsilon)\,\hat A_{i,t}\big)\Big] - \beta\,\mathbb{E}\big[D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_{\text{ref}})\big]` },
+          { p: 'The clipped steps of PPO, with no value network: every token of output i gets the same advantage. The KL term keeps the policy near the SFT model π_ref.' },
+        ],
+        source: 'Xiao et al., Trading-R1 (2025), Section 3; Shao et al., DeepSeekMath (2024)',
+      },
+      {
+        title: '6. An example: one group of five',
+        cols: [
+          [
+            { p: 'The true label is BUY. Five sampled decisions, scored with the decision matrix of Stage III alone:' },
+            { table: {
+              numeric: true,
+              head: ['Output', 'Decision', 'Reward r', 'Advantage Â'],
+              rows: [
+                ['o₁', 'BUY', '+1.00', '+1.32'],
+                ['o₂', 'STRONG BUY', '+0.75', '+1.09'],
+                ['o₃', 'HOLD', '−1.00', '−0.50'],
+                ['o₄', 'SELL', '−1.50', '−0.95'],
+                ['o₅', 'no decision', '−1.50', '−0.95'],
+              ],
+            } },
+          ],
+          [
+            { p: 'mean(r) = −0.45 and std(r) = 1.10, so Â₁ = (1.00 + 0.45) / 1.10 = 1.32.' },
+            { ul: [
+              'The two right-direction calls are pushed up, the others down.',
+              'HOLD is pushed down less than SELL: it is a smaller mistake.',
+              'If all five had the same reward, every advantage would be 0: no signal from this group.',
+            ] },
+          ],
+        ],
+        source: 'Illustrative group; rewards from the decision matrix of Xiao et al., Trading-R1 (2025), Appendix',
+      },
+      {
+        title: '7. Why Trading-R1 uses GRPO',
+        cols: [
+          [
+            { h: 'Reason' },
+            { ul: [
+              'No value network: the baseline is the mean reward of the group.',
+              'The authors report more stable training and lower memory use than PPO.',
+              'The reward scores a whole thesis at the end, which is what a group comparison needs.',
+            ] },
+          ],
+          [
+            { h: 'Trade-off' },
+            { ul: [
+              'Each update needs a group of complete outputs: expensive for long theses.',
+              'Only differences within a group count: a group with equal rewards teaches nothing.',
+            ] },
+          ],
+        ],
+        source: 'Xiao et al., Trading-R1 (2025), Section 3',
+      },
+    ],
+  },
+};
 
 export const CHAPTERS = [...new Set(STOPS.map((s) => s.chapter))];
 
