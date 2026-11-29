@@ -73,6 +73,12 @@
   animation: fw-in 0.6s ease both;
 }
 
+.fw-arrow-line {
+  fill: none;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
 /* every module is a button */
 .fw-spot {
   fill: transparent;
@@ -165,4 +171,9 @@
 
 .p1-panel .fw-math {
   font-size: 16px;
+}
+
+/* one or two formulas have room to be read from the back */
+.fw-formulas.few .fw-math {
+  font-size: 21px;
 }

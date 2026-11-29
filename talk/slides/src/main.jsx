@@ -5,30 +5,21 @@ import './deck/deck.css';
 import './site/site.css';
 import './part1/part1.css';
 import './site/figurewalk.css';
-import { Deck } from './deck/Deck.jsx';
 import { Home } from './pages/Home.jsx';
 import { Talk1 } from './pages/Talk1.jsx';
 import { Part1 } from './pages/Part1.jsx';
 import { Part2 } from './pages/Part2.jsx';
+import { Part3 } from './pages/Part3.jsx';
+import { Talk2 } from './pages/Talk2.jsx';
 
 // The pages:
 //   #/                 the two talks
 //   #/talk1            Talk 1 and its three parts
-//   #/talk1/part1/n    Part 1, an interactive walkthrough (n: the stop)
-//   #/talk1/part2/n    Part 2, an interactive walkthrough (n: the stop)
-//   #/talk1/part3/n    Part 3, slides
+//   #/talk1/part1/n    Part 1, TradingAgents   } each a walk through the figures of its paper
+//   #/talk1/part2/n    Part 2, Trading-R1      } (pages/FigureWalk.jsx; n: the stop)
+//   #/talk1/part3/n    Part 3, FinanceHarness  } the last stop of Part 3 sums up the talk
+//   #/talk2/n          Talk 2, From Hypotheses to Factors, a walk through the figures of its paper
 // The arrow keys carry on from the end of one part into the next.
-
-// Every .mdx file in src/slides is one slide; order follows the file name.
-// p3-* are Part 3, and p4-* (the summary of the talk) closes Part 3.
-const modules = import.meta.glob('./slides/*.mdx', { eager: true });
-const slidesOf = (...prefixes) =>
-  Object.keys(modules)
-    .filter((path) => prefixes.some((prefix) => path.includes(`/${prefix}-`)))
-    .sort()
-    .map((path) => ({ path, Component: modules[path].default, meta: modules[path].meta ?? {} }));
-
-const PART3 = slidesOf('p3', 'p4');
 
 const segments = () => window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 const go = (hash) => {
@@ -54,19 +45,14 @@ function App() {
       return <Part2 key="part2" start={start} onLeave={(d) => go(d > 0 ? '#/talk1/part3' : '#/talk1/part1/last')} />;
     }
     if (part === 'part3') {
-      return (
-        <Deck
-          key="part3"
-          slides={PART3}
-          base="#/talk1/part3"
-          back="#/talk1"
-          onLeave={(d) => {
-            if (d < 0) go('#/talk1/part2/last');
-          }}
-        />
-      );
+      const start = n === 'last' ? Infinity : (parseInt(n, 10) || 1) - 1;
+      return <Part3 key="part3" start={start} onLeave={(d) => go(d > 0 ? '#/talk1' : '#/talk1/part2/last')} />;
     }
     return <Talk1 />;
+  }
+  if (talk === 'talk2') {
+    const start = part === 'last' ? Infinity : (parseInt(part, 10) || 1) - 1;
+    return <Talk2 key="talk2" start={start} onLeave={() => go('#/')} />;
   }
   return <Home />;
 }

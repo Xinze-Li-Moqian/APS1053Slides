@@ -6,19 +6,19 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 
 - `#/`: the two talks.
 - `#/talk1`: Talk 1 (Dec 1), "LLM Agents in Finance", and its three parts.
-- `#/talk1/part1`: Part 1, TradingAgents, and `#/talk1/part2`: Part 2, Trading-R1, each as a walk through the figures of its paper: the main figure stays on the page, the modules a stop is about are lit and the rest dimmed, the figure that details them opens under it, and every module is a button that goes to the stop that explains it.
-- `#/talk1/part3`: Part 3 (FinanceHarness) as slides.
+- `#/talk1/part1`: Part 1, TradingAgents, `#/talk1/part2`: Part 2, Trading-R1, and `#/talk1/part3`: Part 3, FinanceHarness, each as a walk through the figures of its paper: the main figure stays on the page, the modules a stop is about are lit and the rest dimmed, the figure that details them opens under it, and every module is a button that goes to the stop that explains it.
+- The last stop of Part 3 sums up the talk.
+- `#/talk2`: Talk 2 (Dec 8), "From Hypotheses to Factors", one paper, as the same kind of walk. The paper has no figure of its method, so the main figure is our drawing of its Sections 3 and 4 (made by `scripts/figures.py`), and the page says so.
 
 ## Source
 
-- `src/pages/`: the front page, the page of Talk 1, and Parts 1 and 2. `FigureWalk.jsx` is the page both parts share (the figures and their lit modules, the bar, the panel); `Part1.jsx` and `Part2.jsx` give it their content.
-- `src/part1/content.js`, `src/part2/content.js`: everything each part says: its figures, the text, code and marks of each stop, and where a click on each module goes.
-- `src/figures/dark/`: the figures of the papers on the dark ground, made by `scripts/figures.py` from the PDFs (and one PNG) in `../../papers/*/source/figures`. `regions.json` holds the modules of each figure, found in the PDFs and named in the script, and its arrows, which a page lights by itself when both the modules they join are lit. Figures 2a and 2b of Trading-R1 are joined there into one (`trading-r1-fig2-distillation.svg`), with the two links between them drawn in, since what 2a ends with is what 2b starts from.
-- `src/slides/*.mdx`: one file per slide, ordered by file name (`p3-*` Part 3, `p4-*` the closing summary). `src/slides-archive/` holds the Part 2 slides that the walkthrough replaced or that were set aside (RL background, GRPO, results, limitations); they are not built.
-- `src/deck/`: the slide shell (navigation, reveal steps, styles, code highlighting).
-- `src/components/`: interactive pieces used by slides.
-- `src/figures/`: figures from the papers, converted from their LaTeX sources (light, used by the slides of Part 3).
-- `src/archive/`: the Hairline line drawing that Parts 1 and 2 used before; not built.
+- `src/pages/`: the front page, the page of Talk 1, its three parts, and Talk 2. `FigureWalk.jsx` is the page they share (the figures and their lit modules, the bar, the panel); `Part1.jsx`, `Part2.jsx`, `Part3.jsx` and `Talk2.jsx` give it their content.
+- `src/part1/content.js`, `src/part2/content.js`, `src/part3/content.js`, `src/talk2/content.js`: everything each walk says: its figures, the text, code and marks of each stop, and where a click on each module goes.
+- `src/figures/dark/`: the figures of the papers on the dark ground, made by `scripts/figures.py` from the PDFs (and a few PNGs) in `../../papers/*/source/figures`, and for Talk 2 in `../../../crypto-factor-dsl/papers/*/source/figures` (outside this repository). `regions.json` holds the modules of each figure, found in the PDFs and named in the script, and its arrows, which a page lights by itself when they point into a lit module or join two. Figures 2a and 2b of Trading-R1 are joined there into one (`trading-r1-fig2-distillation.svg`), with the two links between them drawn in, since what 2a ends with is what 2b starts from.
+- `src/slides-archive/`: the slides the walks replaced (all of Parts 2 and 3, and the closing summary), and earlier contents of the walks; not built.
+- `src/deck/`: the colour palette of the site (`deck.css`) and code highlighting (`Code.jsx`).
+- `src/figures/`: figures from the papers as light PNGs, kept for reference; the pages use the dark versions in `src/figures/dark/`.
+- `src/archive/`: the Hairline line drawing that Parts 1 and 2 used before, and the slide deck (`deck/`) that Parts 2 and 3 used before; not built.
 
 ## Commands
 
@@ -32,6 +32,6 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 ## Presenting
 
 - Next: Right / Down / Space / Enter. Back: Left / Up / Backspace. The keys carry on from the end of one part into the next.
-- Parts 1 and 2: click a module of a figure to jump to what explains it, click a tab to jump to a chapter, click a picture in the panel to enlarge it.
+- Click a module of a figure to jump to what explains it, click a tab to jump to a chapter, click a picture in the panel to enlarge it.
 - `f` toggles fullscreen. Home / End jump to the first / last stop or slide.
-- PDF backup of the slides: open `index.html?print#/talk1/part3`, then print to PDF. The walkthroughs (Parts 1 and 2) have no PDF form.
+- There is no PDF form: the slide deck that had one (`?print`) is in `src/archive/deck/`.

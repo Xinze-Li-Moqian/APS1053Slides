@@ -26,7 +26,7 @@ const PARTS = [
     year: 2026,
     text: 'FinanceGym, a benchmark for research agents that hides information after a cutoff date.',
     arxiv: '2607.27853',
-    form: 'Slides',
+    form: 'Interactive walkthrough',
   },
 ];
 

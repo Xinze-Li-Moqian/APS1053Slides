@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000pt" height="470pt" viewBox="0 0 1000 470">
+<rect x="12" y="30" width="753" height="270" rx="10" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<text x="26" y="22" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#a3abab" letter-spacing="0.6" text-anchor="start">One search round</text>
+<rect x="418" y="42" width="164" height="96" rx="10" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<rect x="12" y="330" width="976" height="125" rx="10" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+<text x="974" y="322" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#a3abab" letter-spacing="0.6" text-anchor="end">After the search stops</text>
+<path d="M 190 90 L 225 90" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 225 90 L 218.0 93.5 L 218.0 86.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 385 90 L 418 90" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 418 90 L 411.0 93.5 L 411.0 86.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 582 90 L 612 90" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 612 90 L 605.0 93.5 L 605.0 86.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 682 125 L 682 190" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 682 190 L 678.5 183.0 L 685.5 183.0 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 795 225 L 752 225" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 752 225 L 759.0 221.5 L 759.0 228.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 612 225 L 582 225" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 582 225 L 589.0 221.5 L 589.0 228.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 500 190 L 500 160 L 110 160 L 110 125" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 110 125 L 113.5 132.0 L 106.5 132.0 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<text x="305" y="154" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#a3abab">metrics and pass / fail, failures included</text>
+<path d="M 385 225 L 418 225" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3" stroke-dasharray="4 3"/><path d="M 418 225 L 411.0 228.5 L 411.0 221.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 540 260 L 540 315 L 130 315 L 130 360" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 130 360 L 126.5 353.0 L 133.5 353.0 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<text x="548" y="288" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#a3abab">pass</text>
+<path d="M 230 395 L 270 395" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 270 395 L 263.0 398.5 L 263.0 391.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 470 395 L 510 395" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 510 395 L 503.0 398.5 L 503.0 391.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<path d="M 730 395 L 770 395" fill="none" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/><path d="M 770 395 L 763.0 398.5 L 763.0 391.5 Z" fill="rgb(75.83%, 95.67%, 94.59%)"/>
+<rect x="30" y="55" width="160" height="70" rx="7" fill="#13203d" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="110.0" y="87.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Experiment trace</text>
+<text x="110.0" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">append-only: candidates,</text>
+<text x="110.0" y="115.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">metrics, notes</text>
+<rect x="225" y="55" width="160" height="70" rx="7" fill="#3a3313" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="305.0" y="87.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">LLM agent (GPT-5.4)</text>
+<text x="305.0" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">reads the trace, proposes,</text>
+<text x="305.0" y="115.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">interprets</text>
+<rect x="428" y="52" width="144" height="32" rx="7" fill="#101118" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="500.0" y="72.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ededed" text-anchor="middle">Mechanical variants</text>
+<rect x="428" y="96" width="144" height="32" rx="7" fill="#3a3313" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="500.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ededed" text-anchor="middle">Hypothesis candidates</text>
+<rect x="612" y="55" width="140" height="70" rx="7" fill="#101118" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="682.0" y="87.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Factor DSL recipe</text>
+<text x="682.0" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">point-in-time inputs, 4</text>
+<text x="682.0" y="115.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">operator families</text>
+<rect x="612" y="190" width="140" height="70" rx="7" fill="#173a1a" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="682.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Evaluation engine</text>
+<text x="682.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">IC, t-stat, L-S Sharpe,</text>
+<text x="682.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">coverage</text>
+<rect x="418" y="190" width="164" height="70" rx="7" fill="#173a1a" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="500.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Selection gate</text>
+<text x="500.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">train window: IC and its t-stat</text>
+<rect x="30" y="190" width="355" height="70" rx="7" fill="#101118" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="207.5" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Fixed configuration</text>
+<text x="207.5" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">splits, gate thresholds, costs, portfolio settings: read-only for the</text>
+<text x="207.5" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">agent</text>
+<rect x="795" y="190" width="190" height="70" rx="7" fill="#13203d" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="890.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">CoinMarketCap panel</text>
+<text x="890.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">daily, 2020 to 2025, filtered</text>
+<rect x="30" y="360" width="200" height="70" rx="7" fill="#0f3330" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="130.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Hold pool</text>
+<text x="130.0" y="408.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">every candidate that passed</text>
+<rect x="270" y="360" width="200" height="70" rx="7" fill="#0f3330" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="370.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Good pool</text>
+<text x="370.0" y="408.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">curated: strong, diverse, not redundant</text>
+<rect x="510" y="360" width="220" height="70" rx="7" fill="#101118" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="620.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Ridge combination</text>
+<text x="620.0" y="408.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">fit on 2020 to 2022 only</text>
+<rect x="770" y="360" width="200" height="70" rx="7" fill="#101118" stroke="rgb(75.83%, 95.67%, 94.59%)" stroke-width="1.3"/>
+<text x="870.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ededed" text-anchor="middle">Quintile portfolios</text>
+<text x="870.0" y="408.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">validation 2023, pure OOS 2024 on,</text>
+<text x="870.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#a3abab" text-anchor="middle">costs</text>
+</svg>

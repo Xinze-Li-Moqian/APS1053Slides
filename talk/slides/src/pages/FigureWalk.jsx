@@ -203,15 +203,23 @@ function Figure({ fig, box, marks, open, onOpen }) {
           mask={`url(#${maskId})`}
           style={{ opacity: lit.length ? 1 : 0 }}
         />
-        {litArrows.map(([i, arrow, colour]) => (
-          <path
-            key={`arrow-${i}`}
-            className="fw-arrow"
-            d={arrow.d}
-            transform={arrow.at ? `translate(${arrow.at[0]} ${arrow.at[1]})` : undefined}
-            style={{ fill: colour, color: colour }}
-          />
-        ))}
+        {litArrows.map(([i, arrow, colour]) =>
+          arrow.line ? (
+            // a line drawn as a stroke, with its head (a figure drawn here, not converted)
+            <g key={`arrow-${i}`} className="fw-arrow" style={{ color: colour }}>
+              <path d={arrow.d} className="fw-arrow-line" style={{ stroke: colour, strokeDasharray: arrow.dashed ? '4 3' : undefined }} />
+              <path d={arrow.head} style={{ fill: colour }} />
+            </g>
+          ) : (
+            <path
+              key={`arrow-${i}`}
+              className="fw-arrow"
+              d={arrow.d}
+              transform={arrow.at ? `translate(${arrow.at[0]} ${arrow.at[1]})` : undefined}
+              style={{ fill: colour, color: colour }}
+            />
+          ),
+        )}
         {litPaths.map(([id, colour]) => (
           <path key={id} className="fw-line" d={paths[id]} style={{ stroke: colour, color: colour }} />
         ))}
@@ -235,11 +243,11 @@ function Figure({ fig, box, marks, open, onOpen }) {
 }
 
 /**
- * `route` is the address of the page (its stops are `route/1`, `route/2`, ...) and `title` what the bar
- * says. `start` is the stop to open at (0-based). `onLeave(direction)` is called when the arrow keys step
+ * `route` is the address of the page (its stops are `route/1`, `route/2`, ...), `title` what the bar
+ * says and `back` the link at its start. `start` is the stop to open at (0-based). `onLeave(direction)` is called when the arrow keys step
  * past the first (-1) or the last (+1) stop.
  */
-export function FigureWalk({ content, route, title, start = 0, onLeave }) {
+export function FigureWalk({ content, route, title, back = { href: '#/talk1', label: '← Talk 1' }, start = 0, onLeave }) {
   const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN } = content;
   const LAST = STOPS.length - 1;
   const INDEX_OF = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
@@ -362,7 +370,7 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
           {formulas && boxes.detail && (
             <div
               key={`math-${stop.id}`}
-              className="fw-formulas"
+              className={formulas.length <= 2 ? 'fw-formulas few' : 'fw-formulas'}
               style={{ left: boxes.detail.x, top: boxes.detail.y, width: boxes.detail.w, height: boxes.detail.h }}
             >
               {formulas.map((f) => (
@@ -377,7 +385,7 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
       )}
 
       <div className="p1-bar">
-        <a href="#/talk1">← Talk 1</a>
+        <a href={back.href}>{back.label}</a>
         <b>{title}</b>
         <nav>
           {CHAPTERS.map((chapter) => (

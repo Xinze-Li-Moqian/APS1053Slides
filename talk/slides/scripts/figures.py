@@ -7,7 +7,8 @@ A figure drawn as a PDF is turned into SVG with pdftocairo (poppler) and stays a
 it is mapped. A figure that only exists as a PNG gets the same mapping pixel by pixel (needs Pillow and NumPy).
 
 The mapping turns light into dark and dark into light and keeps the hue: black text becomes white, the white
-page becomes the ground of the site, a pale box becomes a dark box of the same colour, a dark line a light one.
+(or off-white) page becomes the ground of the site, a pale box becomes a dark box of the same colour, a dark line
+a light one. In a figure of KEEP_STRONG, a strong colour of middle lightness (a coloured word, a logo) is kept.
 The cream of the SFT boxes is pulled towards yellow, which reads better on dark than the brown it would become.
 
 --boxes lists the closed shapes of each SVG big enough to be a box (the modules of the figure) with their place in the figure's
@@ -27,6 +28,9 @@ OUT = HERE.parent / 'src' / 'figures' / 'dark'
 
 R1 = PAPERS / 'Trading-R1_2509.11420v1' / 'source' / 'figures'
 TA = PAPERS / 'TradingAgents_2412.20138v7' / 'source' / 'figures'
+FH = PAPERS / 'FinanceHarness_2607.27853v2' / 'source' / 'figures'
+# Talk 2 keeps its paper in its own folder, next to this one
+HF = HERE.parents[3] / 'crypto-factor-dsl' / 'papers' / 'From-Hypotheses-to-Factors_2604.26747v1' / 'source' / 'figures'
 
 FIGURES = {
     'trading-r1-fig1-schema': R1 / 'schema.pdf',
@@ -40,6 +44,15 @@ FIGURES = {
     'tradingagents-fig3-researcher': TA / 'researcher.pdf',
     'tradingagents-fig4-trader': TA / 'trader.pdf',
     'tradingagents-fig5-risk': TA / 'risk_mgmt.pdf',
+    'financeharness-fig1-benchmark-pipeline': FH / 'benchmark-pipeline.pdf',
+    'financeharness-fig2-question-types': FH / 'dataset' / 'taxonomy-mix.pdf',
+    'financeharness-fig3-expert-review': FH / 'dataset' / 'annotation-quality.pdf',
+    'financeharness-fig4-cutoff-dates': FH / 'dataset' / 'temporal-coverage.pdf',
+    'financeharness-fig5-cost-and-score': FH / 'frontier-plot.png',
+    'financeharness-fig6-model-size-and-score': FH / 'performance-vs-scale.pdf',
+    'hypotheses-fig1-agentic-ai': HF / 'agentAI.png',
+    'hypotheses-fig2-quintile-backtest': HF / 'signal_backtest_equal.png',
+    'hypotheses-fig3-fee-sensitivity': HF / 'fee_comparison_equal.png',
 }
 
 # The modules a page can light up, per figure: [x0, y0, x1, y1] read off the figure drawn 2000 units wide.
@@ -81,6 +94,20 @@ REGIONS = {
         'conservative': [1512, 178, 1736, 228], 'manager': [1822, 42, 1998, 242], 'deep-thinking': [1388, 362, 1770, 437],
         'execution': [1590, 480, 2000, 603], 'overview': [1138, 482, 1546, 600],
     },
+    'financeharness-fig1-benchmark-pipeline': {
+        'infra': [22, 22, 905, 470], 'web-corpus': [65, 113, 406, 195], 'domain-filter': [146, 230, 300, 268],
+        'finance-articles': [65, 315, 406, 395], 'key-facts': [141, 412, 368, 450], 'env': [457, 277, 509, 313],
+        'sandbox-label': [583, 117, 853, 172], 'sandbox': [556, 206, 881, 443], 'qwen': [577, 228, 858, 315], 'faiss': [577, 337, 858, 423],
+        'harness': [968, 22, 1980, 472], 'orchestration': [1002, 113, 1176, 365], 'capability': [1195, 113, 1368, 365],
+        'tools': [1387, 113, 1560, 365], 'runtime': [1580, 113, 1753, 365], 'maas': [1772, 113, 1945, 365], 'harness-text': [1002, 392, 1876, 449],
+        'gym': [22, 515, 1980, 1450], 'graph': [43, 537, 603, 1362], 'semantic': [65, 558, 409, 663], 'motifs': [65, 705, 580, 1260],
+        'entity': [95, 727, 445, 812], 'linkage': [154, 835, 259, 877], 'narrative': [154, 932, 274, 975], 'divergence': [154, 1030, 295, 1072],
+        'situations': [95, 1140, 295, 1227],
+        'generation': [665, 535, 1265, 1362], 'cutoff': [699, 558, 1230, 663], 'conditional': [720, 727, 1105, 812],
+        'questions': [799, 835, 924, 877], 'rubrics': [799, 930, 897, 972], 'thesis': [799, 1030, 886, 1072], 'qpool': [723, 1140, 935, 1227],
+        'curation': [1327, 537, 1957, 1362], 'training': [1352, 558, 1933, 965], 'expert': [1366, 1055, 1622, 1130],
+        'balancing': [1661, 1055, 1918, 1130], 'chain': [1366, 1162, 1622, 1238], 'quality': [1661, 1162, 1918, 1238],
+    },
     'tradingagents-fig2-analyst': {
         'market': [0, 0, 975, 565], 'social': [1025, 0, 2000, 565], 'news': [0, 615, 975, 1180], 'fundamentals': [1025, 615, 2000, 1180],
         'market-summary': [22, 240, 952, 540], 'social-summary': [1048, 240, 1978, 540], 'news-summary': [22, 855, 952, 1155], 'fundamentals-summary': [1048, 855, 1978, 1155],
@@ -121,11 +148,20 @@ G_H, G_L, G_S = colorsys.rgb_to_hls(*GROUND)
 K = (1 - 0.46 - G_L) / 0.5  # the light half meets the dark half at l = 0.5
 
 
-def dark(r, g, b):
+# The figures whose strong colours are words and logos, not the fills of boxes: those colours are kept as they
+# are, which they read well as on dark. (In the others the same colours fill large boxes, which must darken.)
+KEEP_STRONG = {'financeharness-fig6-model-size-and-score'}
+
+
+def dark(r, g, b, keep_strong=False):
     h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if keep_strong and l > 0.5 and s > 0.35 and l < 0.78:
+        return r, g, b
     if l > 0.5:
         l2 = G_L + (1 - l) * K
-        if s < 0.05:
+        if (l > 0.96 and s < 0.2) or l > 0.99:  # the white or off-white of the page: the ground itself
+            return GROUND
+        if s < 0.05 or (l > 0.9 and s < 0.2):  # greys
             h, s = G_H, G_S * (l - 0.5) * 2  # greys and white take the tint of the ground
         else:
             s = min(1.0, s * 1.15 + 0.05)
@@ -139,17 +175,19 @@ def dark(r, g, b):
 RGB = re.compile(r'rgb\(\s*([\d.]+)%\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)')
 
 
-def dark_svg(pdf, out):
+def dark_svg(pdf, out, keep_strong=False):
     svg = subprocess.run(['pdftocairo', '-svg', str(pdf), '-'], check=True, capture_output=True, text=True).stdout
 
     def sub(m):
-        r, g, b = dark(*(float(x) / 100 for x in m.groups()))
+        r, g, b = dark(*(float(x) / 100 for x in m.groups()), keep_strong)
         return f'rgb({r * 100:.2f}%, {g * 100:.2f}%, {b * 100:.2f}%)'
 
-    out.write_text(RGB.sub(sub, svg))
+    # coordinates to two decimals: pdftocairo writes six, which nobody can see, and the page carries every figure
+    svg = re.sub(r'(-?\d+\.\d{3,})', lambda m: f'{float(m.group(1)):.2f}'.rstrip('0').rstrip('.'), RGB.sub(sub, svg))
+    out.write_text(svg)
 
 
-def dark_png(png, out):
+def dark_png(png, out, keep_strong=False):
     import numpy as np
     from PIL import Image
 
@@ -160,7 +198,7 @@ def dark_png(png, out):
     flat = (rgb * 255).round().astype(np.int64)
     keys = flat[..., 0] * 65536 + flat[..., 1] * 256 + flat[..., 2]
     uniq, inverse = np.unique(keys.ravel(), return_inverse=True)
-    table = np.array([dark(((k >> 16) & 255) / 255, ((k >> 8) & 255) / 255, (k & 255) / 255) for k in uniq])
+    table = np.array([dark(((k >> 16) & 255) / 255, ((k >> 8) & 255) / 255, (k & 255) / 255, keep_strong) for k in uniq])
     mapped = (table[inverse].reshape(rgb.shape) * 255).round().astype(np.uint8)
     Image.fromarray(mapped, 'RGB').save(out, optimize=True)
 
@@ -329,6 +367,102 @@ def join(a_name, b_name, regions):
     return {'size': [W, H], 'regions': joined, 'arrows': moved, 'paths': {'link-data': data, 'link-recommendation': rec}}
 
 
+# ---------- Talk 2: the framework of "From Hypotheses to Factors", drawn here ----------
+# The paper has no figure of its method, so it is drawn from its Sections 3 and 4 in the manner of the other
+# figures on the dark ground: one search round (a loop), what it reads (the data, a fixed configuration), and what
+# follows the search (the pools, the ridge combination, the portfolio tests). Its modules and arrows are known
+# exactly, so they go to regions.json as they are, with no finding.
+FRAMEWORK = 'hypotheses-framework'
+INK, SUB = '#ededed', '#a3abab'
+FILL = {'dark': '#101118', 'navy': '#13203d', 'olive': '#3a3313', 'green': '#173a1a', 'teal': '#0f3330'}
+F_BOXES = {
+    # id: (x0, y0, x1, y1, title, sub, fill)
+    'trace': (30, 55, 190, 125, 'Experiment trace', 'append-only: candidates, metrics, notes', 'navy'),
+    'agent': (225, 55, 385, 125, 'LLM agent (GPT-5.4)', 'reads the trace, proposes, interprets', 'olive'),
+    'mechanical': (428, 52, 572, 84, 'Mechanical variants', '', 'dark'),
+    'hypothesis': (428, 96, 572, 128, 'Hypothesis candidates', '', 'olive'),
+    'dsl': (612, 55, 752, 125, 'Factor DSL recipe', 'point-in-time inputs, 4 operator families', 'dark'),
+    'engine': (612, 190, 752, 260, 'Evaluation engine', 'IC, t-stat, L-S Sharpe, coverage', 'green'),
+    'gate': (418, 190, 582, 260, 'Selection gate', 'train window: IC and its t-stat', 'green'),
+    'config': (30, 190, 385, 260, 'Fixed configuration', 'splits, gate thresholds, costs, portfolio settings: read-only for the agent', 'dark'),
+    'data': (795, 190, 985, 260, 'CoinMarketCap panel', 'daily, 2020 to 2025, filtered', 'navy'),
+    'hold': (30, 360, 230, 430, 'Hold pool', 'every candidate that passed', 'teal'),
+    'good': (270, 360, 470, 430, 'Good pool', 'curated: strong, diverse, not redundant', 'teal'),
+    'ridge': (510, 360, 730, 430, 'Ridge combination', 'fit on 2020 to 2022 only', 'dark'),
+    'portfolio': (770, 360, 970, 430, 'Quintile portfolios', 'validation 2023, pure OOS 2024 on, costs', 'dark'),
+}
+F_GROUPS = {
+    'round': (12, 30, 765, 300, 'One search round'),
+    'candidates': (418, 42, 582, 138, ''),
+    'after': (12, 330, 988, 455, 'After the search stops'),
+}
+F_ARROWS = [
+    # (points, caption, caption place, dashed)
+    ([(190, 90), (225, 90)], '', None, False),
+    ([(385, 90), (418, 90)], '', None, False),
+    ([(582, 90), (612, 90)], '', None, False),
+    ([(682, 125), (682, 190)], '', None, False),
+    ([(795, 225), (752, 225)], '', None, False),
+    ([(612, 225), (582, 225)], '', None, False),
+    ([(500, 190), (500, 160), (110, 160), (110, 125)], 'metrics and pass / fail, failures included', (305, 154), False),
+    ([(385, 225), (418, 225)], '', None, True),
+    ([(540, 260), (540, 315), (130, 315), (130, 360)], 'pass', (548, 288), False),
+    ([(230, 395), (270, 395)], '', None, False),
+    ([(470, 395), (510, 395)], '', None, False),
+    ([(730, 395), (770, 395)], '', None, False),
+]
+
+
+def framework():
+    W, H = 1000, 470
+    font = 'font-family="Helvetica, Arial, sans-serif"'
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">']
+    for x0, y0, x1, y1, label in F_GROUPS.values():
+        out.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="10" fill="none" stroke="{LINE}" stroke-opacity="0.55" stroke-dasharray="4 3"/>')
+        if label:  # over the top left corner, or (for the lower group, which a link comes into on the left) the right
+            right = y0 > H / 2
+            out.append(f'<text x="{x1 - 14 if right else x0 + 14}" y="{y0 - 8}" {font} font-size="13" fill="{SUB}" letter-spacing="0.6" text-anchor="{"end" if right else "start"}">{label}</text>')
+    arrows = []
+    for pts, caption, at, dashed in F_ARROWS:
+        d = 'M ' + ' L '.join(f'{x} {y}' for x, y in pts)
+        (xa, ya), (xb, yb) = pts[-2], pts[-1]
+        k = ((xb - xa) ** 2 + (yb - ya) ** 2) ** 0.5
+        ux, uy = (xb - xa) / k, (yb - ya) / k
+        head = f'M {xb} {yb} L {xb - 7 * ux - 3.5 * uy} {yb - 7 * uy + 3.5 * ux} L {xb - 7 * ux + 3.5 * uy} {yb - 7 * uy - 3.5 * ux} Z'
+        out.append(f'<path d="{d}" fill="none" stroke="{LINE}" stroke-width="1.3"{" stroke-dasharray=\"4 3\"" if dashed else ""}/><path d="{head}" fill="{LINE}"/>')
+        if caption:
+            out.append(f'<text x="{at[0]}" y="{at[1]}" {font} font-size="10" fill="{SUB}">{caption}</text>')
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        arrows.append({'d': d, 'head': head, 'line': True, 'dashed': dashed, 'pts': [list(p) for p in pts], 'heads': [[xb, yb]],
+                       'box': [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]})
+    regions = {}
+    for rid, (x0, y0, x1, y1, title, sub, fill) in F_BOXES.items():
+        h = y1 - y0
+        out.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{h}" rx="7" fill="{FILL[fill]}" stroke="{LINE}" stroke-width="1.3"/>')
+        cx = (x0 + x1) / 2
+        if sub:
+            out.append(f'<text x="{cx}" y="{y0 + h / 2 - 3}" {font} font-size="13.5" font-weight="600" fill="{INK}" text-anchor="middle">{title}</text>')
+            # the subtitle on one or two lines
+            words, lines, line = sub.split(), [], ''
+            for w in words:
+                if len(line) + len(w) > (x1 - x0) / 5.2 and line:
+                    lines.append(line)
+                    line = w
+                else:
+                    line = f'{line} {w}'.strip()
+            lines.append(line)
+            for i, l in enumerate(lines[:2]):
+                out.append(f'<text x="{cx}" y="{y0 + h / 2 + 13 + i * 12}" {font} font-size="9.5" fill="{SUB}" text-anchor="middle">{l}</text>')
+        else:
+            out.append(f'<text x="{cx}" y="{y0 + h / 2 + 4}" {font} font-size="11.5" font-weight="600" fill="{INK}" text-anchor="middle">{title}</text>')
+        regions[rid] = [x0, y0, x1 - x0, h]
+    for rid, (x0, y0, x1, y1, _) in F_GROUPS.items():
+        regions[rid] = [x0, y0, x1 - x0, y1 - y0]
+    out.append('</svg>')
+    (OUT / f'{FRAMEWORK}.svg').write_text('\n'.join(out))
+    return {'size': [W, H], 'regions': regions, 'arrows': arrows}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     where = Path(sys.argv[sys.argv.index('--boxes') + 1]) if '--boxes' in sys.argv else None
@@ -336,7 +470,7 @@ def main():
     for name, src in FIGURES.items():
         if src.suffix == '.pdf':
             out = OUT / f'{name}.svg'
-            dark_svg(src, out)
+            dark_svg(src, out, name in KEEP_STRONG)
             text = out.read_text()
             size = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', text).groups()
             listing[name] = {'size': [float(v) for v in size], 'boxes': boxes(text), 'arrows': arrows(text)}
@@ -346,7 +480,7 @@ def main():
                 subprocess.run(['rsvg-convert', '-w', '2400', '-b', '#0a0a0f', str(where / f'{name}.svg'), '-o', str(where / f'{name}.png')], check=True)
         else:
             out = OUT / f'{name}.png'
-            dark_png(src, out)
+            dark_png(src, out, name in KEEP_STRONG)
             from PIL import Image
 
             listing[name] = {'size': list(Image.open(out).size), 'boxes': [], 'arrows': []}
@@ -359,6 +493,8 @@ def main():
         }
         for name, info in listing.items()
     }
+    regions[FRAMEWORK] = framework()
+    print(f'{FRAMEWORK}: src/figures/dark/{FRAMEWORK}.svg  drawn from the text of the paper')
     regions[JOINED] = join('trading-r1-fig2a-thesis-sampling', 'trading-r1-fig2b-reasoning-distillation', regions)
     print(f'{JOINED}: src/figures/dark/{JOINED}.svg  {regions[JOINED]["size"]}  (2a over 2b)')
     (OUT / 'regions.json').write_text(json.dumps(regions, indent=1))

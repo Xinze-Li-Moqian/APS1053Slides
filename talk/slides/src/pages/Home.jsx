@@ -6,6 +6,7 @@ export function Home() {
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === '1') window.location.hash = '#/talk1';
+      else if (e.key === '2') window.location.hash = '#/talk2';
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -23,12 +24,12 @@ export function Home() {
             <span>TradingAgents, Trading-R1, and FinanceHarness</span>
             <em>Open</em>
           </a>
-          <div className="site-card off">
+          <a className="site-card" href="#/talk2">
             <span className="site-tag">Talk 2 · December 8, 2026</span>
             <b>DSL-based factor mining in crypto markets</b>
             <span>From Hypotheses to Factors: Constrained LLM Agents in Cryptocurrency Markets</span>
-            <em>In preparation</em>
-          </div>
+            <em>Interactive walkthrough</em>
+          </a>
         </div>
       </div>
     </main>
