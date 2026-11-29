@@ -1,6 +1,6 @@
 # APS1053 talks
 
-One site for both talks, built into a single self-contained file: `dist/index.html`. Open it in a browser; it works offline.
+One site for both talks, built into a single self-contained file: `dist/index.html`. Open it in a browser; it works offline. The papers of each talk are in its own folder next to this one: `../tauric-research` (Talk 1) and `../crypto-factor-dsl` (Talk 2).
 
 ## Pages
 
@@ -14,7 +14,7 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 
 - `src/pages/`: the front page, the page of Talk 1, its three parts, and Talk 2. `FigureWalk.jsx` is the page they share (the figures and their lit modules, the bar, the panel); `Part1.jsx`, `Part2.jsx`, `Part3.jsx` and `Talk2.jsx` give it their content.
 - `src/part1/content.js`, `src/part2/content.js`, `src/part3/content.js`, `src/talk2/content.js`: everything each walk says: its figures, the text, code and marks of each stop, and where a click on each module goes.
-- `src/figures/dark/`: the figures of the papers on the dark ground, made by `scripts/figures.py` from the PDFs (and a few PNGs) in `../../papers/*/source/figures`, and for Talk 2 in `../../../crypto-factor-dsl/papers/*/source/figures` (outside this repository). `regions.json` holds the modules of each figure, found in the PDFs and named in the script, and its arrows, which a page lights by itself when they point into a lit module or join two. Figures 2a and 2b of Trading-R1 are joined there into one (`trading-r1-fig2-distillation.svg`), with the two links between them drawn in, since what 2a ends with is what 2b starts from.
+- `src/figures/dark/`: the figures of the papers on the dark ground, made by `scripts/figures.py` from the PDFs (and a few PNGs) in the papers of each talk: `../tauric-research/papers/*/source/figures` (Talk 1) and `../crypto-factor-dsl/papers/*/source/figures` (Talk 2). `regions.json` holds the modules of each figure, found in the PDFs and named in the script, and its arrows, which a page lights by itself when they point into a lit module or join two. Figures 2a and 2b of Trading-R1 are joined there into one (`trading-r1-fig2-distillation.svg`), with the two links between them drawn in, since what 2a ends with is what 2b starts from.
 - `src/slides-archive/`: the slides the walks replaced (all of Parts 2 and 3, and the closing summary), and earlier contents of the walks; not built.
 - `src/deck/`: the colour palette of the site (`deck.css`) and code highlighting (`Code.jsx`).
 - `src/figures/`: figures from the papers as light PNGs, kept for reference; the pages use the dark versions in `src/figures/dark/`.

@@ -23,14 +23,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PAPERS = HERE.parents[2] / 'papers'
+ROOT = HERE.parents[1]  # APS1053Talks: the site (talk/) next to the folder of each talk, which holds its papers
+PAPERS = ROOT / 'tauric-research' / 'papers'
 OUT = HERE.parent / 'src' / 'figures' / 'dark'
 
 R1 = PAPERS / 'Trading-R1_2509.11420v1' / 'source' / 'figures'
 TA = PAPERS / 'TradingAgents_2412.20138v7' / 'source' / 'figures'
 FH = PAPERS / 'FinanceHarness_2607.27853v2' / 'source' / 'figures'
-# Talk 2 keeps its paper in its own folder, next to this one
-HF = HERE.parents[3] / 'crypto-factor-dsl' / 'papers' / 'From-Hypotheses-to-Factors_2604.26747v1' / 'source' / 'figures'
+HF = ROOT / 'crypto-factor-dsl' / 'papers' / 'From-Hypotheses-to-Factors_2604.26747v1' / 'source' / 'figures'
 
 FIGURES = {
     'trading-r1-fig1-schema': R1 / 'schema.pdf',
