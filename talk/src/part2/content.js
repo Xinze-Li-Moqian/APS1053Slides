@@ -537,27 +537,63 @@ export const CARDS = {
             { h: 'Actor-critic' },
             { p: 'The best baseline is the expected reward of the input, $V(x) = \\mathbb{E}_{y \\sim \\pi_\\theta}[R(x, y)]$. A second network, the critic, learns it.' },
             { h: 'Problem' },
-            { ul: ['A second network to train.', 'One large step can still wreck the policy.'] },
+            { ul: ['A second network to train.', 'Each batch of samples gives one gradient step, then is thrown away.'] },
           ],
         ],
         source: 'Sutton and Barto, Reinforcement Learning (2018), Chapter 13',
       },
       {
-        title: '4. PPO: small, clipped steps',
-        blocks: [
-          { math: tex`\rho_t(\theta) = \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\theta_{\text{old}}}(y_t \mid x, y_{<t})}` },
-          { math: tex`J_{\mathrm{PPO}}(\theta) = \mathbb{E}\Big[\frac{1}{|y|}\sum_{t=1}^{|y|}\min\big(\rho_t(\theta)\,\hat A_t,\ \mathrm{clip}(\rho_t(\theta),\,1-\epsilon,\,1+\epsilon)\,\hat A_t\big)\Big]` },
-          { p: 'The ratio $\\rho_t$ measures how far the new policy has moved from $\\pi_{\\theta_{\\text{old}}}$, the one that sampled $y$. Clipping it to $[1-\\epsilon,\\, 1+\\epsilon]$ takes away any gain from moving further, so each update stays small. $\\hat A_t$ is an estimate of the advantage of token $t$.' },
-          { h: 'Remaining problem' },
-          { ul: [
-            '$\\hat A_t$ comes from a value network, usually as large as the policy itself.',
-            'For long texts with one reward at the end, a value for every token is hard to learn, and the memory cost doubles.',
-          ] },
+        title: '4. Reuse the samples: the ratio $\\pi_\\theta / \\pi_{\\theta_{\\text{old}}}$',
+        cols: [
+          [
+            { p: 'The gradient of page 3 needs $y \\sim \\pi_\\theta$; after one step, the samples are from an older policy. Each $y$ is a full thesis, costly to sample, so reweight the old ones:' },
+            { math: tex`\mathbb{E}_{y \sim \pi_\theta}\big[f(y)\big] = \mathbb{E}_{y \sim \pi_{\theta_{\text{old}}}}\Big[\frac{\pi_\theta(y \mid x)}{\pi_{\theta_{\text{old}}}(y \mid x)}\, f(y)\Big]` },
+            { p: 'An objective for the old samples, token by token:' },
+            { math: tex`L(\theta) = \mathbb{E}_{y \sim \pi_{\theta_{\text{old}}}}\Big[\frac{1}{|y|}\sum_{t=1}^{|y|} \rho_t(\theta)\, \hat A_t\Big], \qquad \rho_t(\theta) = \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\theta_{\text{old}}}(y_t \mid x, y_{<t})}` },
+            { p: 'At $\\theta = \\theta_{\\text{old}}$, $\\rho_t = 1$ and $\\nabla_\\theta \\rho_t = \\nabla_\\theta \\log \\pi_\\theta(y_t \\mid x, y_{<t})$: the gradient of $L$ is the policy gradient of page 3.' },
+          ],
+          [
+            { h: 'The loop' },
+            { ul: [
+              'Sample a batch with $\\pi_{\\theta_{\\text{old}}}$ and compute its advantages.',
+              'Take $K$ gradient steps on $L(\\theta)$ with the same batch.',
+              'Set $\\theta_{\\text{old}} \\leftarrow \\theta$ and sample again.',
+            ] },
+            { h: 'Why per token' },
+            { p: 'The ratio of a whole output, $\\prod_t \\rho_t$, explodes or vanishes over hundreds of tokens; each $\\rho_t$ stays near 1.' },
+            { h: 'Problem' },
+            { p: 'The reweighting holds only while $\\pi_\\theta$ stays near $\\pi_{\\theta_{\\text{old}}}$, and nothing in $L$ keeps it there: if $\\hat A_t > 0$, $L$ grows without bound with $\\rho_t$.' },
+          ],
         ],
+        grid: '1.5fr 1fr',
+        source: 'Importance sampling; Schulman et al. (2017), Section 2',
+      },
+      {
+        title: '5. PPO: clip the ratio',
+        cols: [
+          [
+            { math: tex`J_{\mathrm{PPO}}(\theta) = \mathbb{E}_{y \sim \pi_{\theta_{\text{old}}}}\Big[\frac{1}{|y|}\sum_{t=1}^{|y|}\min\big(\rho_t(\theta)\,\hat A_t,\ \mathrm{clip}(\rho_t(\theta),\,1-\epsilon,\,1+\epsilon)\,\hat A_t\big)\Big]` },
+            { p: 'The objective $L$ of page 4, with the ratio clipped to $[1-\\epsilon,\\, 1+\\epsilon]$ (often $\\epsilon = 0.2$). Once a token has moved that far, moving it further gains nothing, and its gradient is 0. So the $K$ steps on one batch stay small. $\\hat A_t$ is an estimate of the advantage of token $t$.' },
+            { h: 'Remaining problem' },
+            { ul: [
+              '$\\hat A_t$ comes from a value network, usually as large as the policy itself.',
+              'For long texts with one reward at the end, a value for every token is hard to learn, and the memory cost doubles.',
+            ] },
+          ],
+          [
+            { h: 'The two cases' },
+            { ul: [
+              '$\\hat A_t > 0$: raise $\\pi_\\theta(y_t \\mid \\cdot)$, but only until $\\rho_t = 1 + \\epsilon$.',
+              '$\\hat A_t < 0$: lower it, but only until $\\rho_t = 1 - \\epsilon$.',
+              'The min keeps the unclipped term when it is worse: a step that went the wrong way is still corrected.',
+            ] },
+          ],
+        ],
+        grid: '1.3fr 1fr',
         source: 'Schulman et al. (2017)',
       },
       {
-        title: '5. GRPO: the group is the baseline',
+        title: '6. GRPO: the group is the baseline',
         blocks: [
           { p: 'For each input $x$, sample a group of $G$ outputs $y^{(1)}, \\ldots, y^{(G)} \\sim \\pi_{\\theta_{\\text{old}}}(\\cdot \\mid x)$, score each, $R_i = R(x, y^{(i)})$, and compare each output with its own group:' },
           { math: tex`\hat A_i = \frac{R_i - \mathrm{mean}(R_1, \ldots, R_G)}{\mathrm{std}(R_1, \ldots, R_G)}, \qquad \rho_{i,t}(\theta) = \frac{\pi_\theta(y^{(i)}_t \mid x, y^{(i)}_{<t})}{\pi_{\theta_{\text{old}}}(y^{(i)}_t \mid x, y^{(i)}_{<t})}` },
@@ -567,7 +603,7 @@ export const CARDS = {
         source: 'Xiao et al., Trading-R1 (2025), Section 3, which writes $q$, $o_i$ and $r$ for both the reward and the ratio; Shao et al., DeepSeekMath (2024)',
       },
       {
-        title: '6. An example: one group of five',
+        title: '7. An example: one group of five',
         cols: [
           [
             { p: 'One input $x$ whose true label is BUY. Five sampled decisions, scored with the decision matrix of Stage III alone:' },
@@ -595,7 +631,7 @@ export const CARDS = {
         source: 'Illustrative group; rewards from the decision matrix of Xiao et al., Trading-R1 (2025), Appendix',
       },
       {
-        title: '7. Why Trading-R1 uses GRPO',
+        title: '8. Why Trading-R1 uses GRPO',
         cols: [
           [
             { h: 'Reason' },

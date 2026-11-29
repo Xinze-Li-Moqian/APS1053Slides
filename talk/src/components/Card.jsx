@@ -112,7 +112,11 @@ function Card({ card, page, onPage, onClose, onZoom }) {
           </button>
         </div>
         <div key={page} className="card-page">
-          {slide.title && <h3>{slide.title}</h3>}
+          {slide.title && (
+            <h3>
+              <Rich text={slide.title} />
+            </h3>
+          )}
           <div className="card-cols" style={slide.cols ? { gridTemplateColumns: slide.grid ?? `repeat(${columns.length}, 1fr)` } : undefined}>
             {columns.map((blocks, c) => (
               <div key={c}>
