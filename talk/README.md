@@ -14,6 +14,8 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 
 - `src/pages/`: the front page, the page of Talk 1, its three parts, and Talk 2. `FigureWalk.jsx` is the page they share (the figures and their lit modules, the bar, the panel); `Part1.jsx`, `Part2.jsx`, `Part3.jsx` and `Talk2.jsx` give it their content.
 - `src/part1/content.js`, `src/part2/content.js`, `src/part3/content.js`, `src/talk2/content.js`: everything each walk says: its figures, the text, code and marks of each stop, and where a click on each module goes.
+- `src/components/Card.jsx`: cards, a reusable component: a link in running text (`[FutureX](card:futurex)` in a block, or `<CardLink card="futurex">`) opens a card over the page, which blurs behind it; the card has pages of its own, turned with the arrow keys, and closes with Escape or past its last page. Wrap the area it should cover in `<CardProvider cards={CARDS}>`; a walk takes its cards from the `CARDS` of its content (see `src/part3/content.js`). How to write a card is at the top of `Card.jsx`.
+- `src/components/Blocks.jsx`: the blocks a panel or a card is written in (text, lists, tables, TeX, code, pictures).
 - `src/figures/dark/`: the figures of the papers on the dark ground, made by `scripts/figures.py` from the PDFs (and a few PNGs) in the papers of each talk: `../tauric-research/papers/*/source/figures` (Talk 1) and `../crypto-factor-dsl/papers/*/source/figures` (Talk 2). `regions.json` holds the modules of each figure, found in the PDFs and named in the script, and its arrows, which a page lights by itself when they point into a lit module or join two. Figures 2a and 2b of Trading-R1 are joined there into one (`trading-r1-fig2-distillation.svg`), with the two links between them drawn in, since what 2a ends with is what 2b starts from.
 - `src/slides-archive/`: the slides the walks replaced (all of Parts 2 and 3, and the closing summary), and earlier contents of the walks; not built.
 - `src/deck/`: the colour palette of the site (`deck.css`) and code highlighting (`Code.jsx`).
@@ -32,6 +34,6 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 ## Presenting
 
 - Next: Right / Down / Space / Enter. Back: Left / Up / Backspace. The keys carry on from the end of one part into the next.
-- Click a module of a figure to jump to what explains it, click a tab to jump to a chapter, click a picture in the panel to enlarge it.
+- Click a module of a figure to jump to what explains it, click a link with ↗ to open its card (arrow keys turn its pages, Escape closes it), click a tab to jump to a chapter, click a picture in the panel to enlarge it.
 - `f` toggles fullscreen. Home / End jump to the first / last stop or slide.
 - There is no PDF form: the slide deck that had one (`?print`) is in `src/archive/deck/`.

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import katex from 'katex';
-import { Code } from '../deck/Code.jsx';
+import { Block, Formula } from '../components/Blocks.jsx';
+import { CardProvider } from '../components/Card.jsx';
 import { HEIGHT, Stage, WIDTH } from '../site/Stage.jsx';
 import REGIONS from '../figures/dark/regions.json';
-import pythonLogo from '../figures/python-logo.svg';
-import langgraphLogo from '../figures/langgraph-logo.svg';
 
 // A walk through the figures of a paper, as one page. The figures are the paper's own, on the dark ground
 // of the site (scripts/figures.py), and every module of them is a button. At each stop the modules it is
@@ -23,6 +21,8 @@ import langgraphLogo from '../figures/langgraph-logo.svg';
 //   detail   { fig, mark, tone }: the figure that opens under the main one, and the modules of it to light;
 //            or { math: [{ label, tex, wide }] }: formulas that open there instead, two to a row (a wide one alone)
 // A block of the panel can also be { math } (TeX).
+// CARDS (optional) are asides that a link in the text, [words](card:id), opens over the page: see
+// components/Card.jsx.
 // A mark can also name a line of a figure (its `paths` in regions.json), which is lit along its length.
 // The arrows of a figure (its `arrows` in regions.json, found by scripts/figures.py) light up by themselves
 // when they point into a lit module, or when both the modules they join are lit.
@@ -40,91 +40,6 @@ const TONES = {
   bear: '#ff7b72',
   trader: '#b9a5ff',
 };
-
-/** A formula in TeX, typeset. */
-function Formula({ tex, className = 'fw-math' }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { displayMode: true, throwOnError: false }) }} />;
-}
-
-/** Text with `code` between backticks. */
-function Rich({ text }) {
-  return text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
-}
-
-function Block({ block, onZoom }) {
-  if (block.h) return <h4>{block.h}</h4>;
-  if (block.p) {
-    return (
-      <p>
-        <Rich text={block.p} />
-      </p>
-    );
-  }
-  if (block.flag) return <p className="p1-flag">{block.flag}</p>;
-  if (block.math) return <Formula tex={block.math} />;
-  if (block.ul) {
-    return (
-      <ul>
-        {block.ul.map((item) => (
-          <li key={item}>
-            <Rich text={item} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  if (block.code) {
-    return (
-      <pre>
-        <Code className={`language-${block.lang ?? 'python'}`}>{block.code}</Code>
-      </pre>
-    );
-  }
-  if (block.fig) {
-    return (
-      <img
-        className="p1-figure"
-        src={block.fig}
-        alt={block.alt}
-        style={{ aspectRatio: block.ratio }}
-        title="Click to enlarge"
-        onClick={() => onZoom(block)}
-      />
-    );
-  }
-  if (block.table) {
-    const { head, rows, numeric } = block.table;
-    return (
-      <table className={numeric ? 'numeric' : undefined}>
-        <thead>
-          <tr>
-            {head.map((cell, i) => (
-              <th key={i}>{cell}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row[0]}>
-              {row.map((cell, i) => (
-                <td key={i}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    );
-  }
-  if (block.tech) {
-    return (
-      <p>
-        The code is in <img className="p1-logo python" src={pythonLogo} alt="Python" /> and uses{' '}
-        <img className="p1-logo" src={langgraphLogo} alt="LangGraph" />. We read release v0.1.0 (June 2025).
-      </p>
-    );
-  }
-  return null;
-}
 
 /** The marks of a stop as a list of [region id, colour]. */
 function marksOf(mark, tone) {
@@ -248,7 +163,7 @@ function Figure({ fig, box, marks, open, onOpen }) {
  * past the first (-1) or the last (+1) stop.
  */
 export function FigureWalk({ content, route, title, back = { href: '#/talk1', label: '← Talk 1' }, start = 0, onLeave }) {
-  const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN } = content;
+  const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN, CARDS = {} } = content;
   const LAST = STOPS.length - 1;
   const INDEX_OF = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
   const FIRST_OF = Object.fromEntries(CHAPTERS.map((c) => [c, STOPS.findIndex((s) => s.chapter === c)]));
@@ -354,6 +269,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
 
   return (
     <Stage className="fw">
+      <CardProvider cards={CARDS} resetKey={index}>
       {boxes && (
         <>
           <Figure fig={FIGURES[MAIN]} box={boxes.main} marks={marksOf(stop.mark, stop.tone)} open={OPEN[MAIN]} onOpen={open} />
@@ -435,6 +351,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
           <img src={zoomed.fig} alt={zoomed.alt} />
         </div>
       )}
+      </CardProvider>
     </Stage>
   );
 }

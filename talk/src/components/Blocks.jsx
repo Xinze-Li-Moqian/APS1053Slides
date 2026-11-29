@@ -1,0 +1,112 @@
+import katex from 'katex';
+import { Code } from '../deck/Code.jsx';
+import { CardLink } from './CardLink.jsx';
+import pythonLogo from '../figures/python-logo.svg';
+import langgraphLogo from '../figures/langgraph-logo.svg';
+
+// What a panel or a card says, as a list of blocks:
+//   { h } a small heading      { p } a paragraph       { ul } a list        { flag } our remark, in red
+//   { math } TeX               { code, lang }          { fig, ratio, alt } a picture (a click enlarges it)
+//   { table: { head, rows, numeric } }                 { tech } the sentence with the Python and LangGraph logos
+// In text, `backticks` mark code and [words](card:id) is a link that opens a card (components/Card.jsx).
+
+/** A formula in TeX, typeset. */
+export function Formula({ tex, className = 'fw-math' }) {
+  return <div className={className} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { displayMode: true, throwOnError: false }) }} />;
+}
+
+const LINK = /\[([^\]]+)\]\(card:([\w-]+)\)/g;
+
+/** Text with `code` between backticks, and [links](card:id) to cards. */
+export function Rich({ text }) {
+  const code = (part, key) => part.split('`').map((bit, i) => (i % 2 ? <code key={`${key}-${i}`}>{bit}</code> : bit));
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(LINK)) {
+    out.push(...code(text.slice(last, m.index), `t${last}`));
+    out.push(
+      <CardLink key={`l${m.index}`} card={m[2]}>
+        {m[1]}
+      </CardLink>,
+    );
+    last = m.index + m[0].length;
+  }
+  out.push(...code(text.slice(last), `t${last}`));
+  return out;
+}
+
+export function Block({ block, onZoom }) {
+  if (block.h) return <h4>{block.h}</h4>;
+  if (block.p) {
+    return (
+      <p>
+        <Rich text={block.p} />
+      </p>
+    );
+  }
+  if (block.flag) return <p className="p1-flag">{block.flag}</p>;
+  if (block.math) return <Formula tex={block.math} />;
+  if (block.ul) {
+    return (
+      <ul>
+        {block.ul.map((item) => (
+          <li key={item}>
+            <Rich text={item} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (block.code) {
+    return (
+      <pre>
+        <Code className={`language-${block.lang ?? 'python'}`}>{block.code}</Code>
+      </pre>
+    );
+  }
+  if (block.fig) {
+    return (
+      <img
+        className="p1-figure"
+        src={block.fig}
+        alt={block.alt}
+        style={{ aspectRatio: block.ratio }}
+        title="Click to enlarge"
+        onClick={() => onZoom(block)}
+      />
+    );
+  }
+  if (block.table) {
+    const { head, rows, numeric } = block.table;
+    return (
+      <table className={numeric ? 'numeric' : undefined}>
+        <thead>
+          <tr>
+            {head.map((cell, i) => (
+              <th key={i}>{cell}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, i) => (
+                <td key={i}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+  if (block.tech) {
+    return (
+      <p>
+        The code is in <img className="p1-logo python" src={pythonLogo} alt="Python" /> and uses{' '}
+        <img className="p1-logo" src={langgraphLogo} alt="LangGraph" />. We read release v0.1.0 (June 2025).
+      </p>
+    );
+  }
+  return null;
+}
+
