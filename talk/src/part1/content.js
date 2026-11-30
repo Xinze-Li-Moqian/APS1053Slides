@@ -545,29 +545,6 @@ export const STOPS = [
     ],
     source: 'Simplified from graph/reflection.py and agents/utils/memory.py, release v0.1.0',
   },
-  {
-    id: 'summary',
-    chapter: 'State',
-    title: 'Summary of the code',
-    layout: 'bottom',
-    grid: '300px 1fr',
-    cols: [
-      [{ ul: [
-        'By default n = 1.',
-        'The two judges use the deep-thinking model. All other agents use the quick-thinking model.',
-      ] }],
-      [{ table: {
-        head: ['Team', 'Nodes', 'How it runs'],
-        rows: [
-          ['Analysts', 'Market, Social, News, Fundamentals', 'Each one calls its tools in a loop, then writes a report. v0.1.0 runs the four one after another; since v0.5.2 they run at the same time.'],
-          ['Researchers', 'Bull, Bear, Research Manager', 'Bull and Bear take turns for n rounds. The manager then writes the investment plan.'],
-          ['Trader', 'Trader', 'Reads the plan and writes a proposal that ends with BUY, HOLD, or SELL.'],
-          ['Risk', 'Risky, Safe, Neutral, Risk Judge', 'The three take turns for n rounds. The judge then writes the final decision.'],
-        ],
-      } }],
-    ],
-    source: 'tradingagents/graph/setup.py and default_config.py, release v0.1.0; CHANGELOG.md, release v0.5.2',
-  },
 
   // ---------- Results ----------
   {
