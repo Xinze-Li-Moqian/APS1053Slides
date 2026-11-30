@@ -140,24 +140,6 @@ export const STOPS = [
     ],
     source: `Figure 6 of ${PAPER}`,
   },
-  {
-    id: 'limitations',
-    chapter: 'Results',
-    title: 'Limitations',
-    layout: 'bottom',
-    grid: '1fr',
-    cols: [
-      [{ ul: [
-        'The backtest covers three months, with results reported for three stocks.',
-        'A Sharpe ratio of 8.21 is far above the usual range. The authors note this themselves.',
-        'Each prediction takes 11 LLM calls and more than 20 tool calls, which is why the backtest is short.',
-        'The baselines are rule-based strategies, not other LLM agents.',
-        'There is no ablation, so the contribution of each role and of the debate is not measured.',
-        'The charts and Table 1 differ by a few points: on AAPL the chart ends near +29%, the table gives 26.62%.',
-      ] }],
-    ],
-    source: `${PAPER}, Sections 5–6`,
-  },
 
   // ---------- Code ----------
   {
@@ -635,6 +617,26 @@ export const STOPS = [
     source: 'Simplified from graph/reflection.py and agents/utils/memory.py, release v0.1.0',
   },
 
+
+  // ---------- Limitations ----------
+  {
+    id: 'limitations',
+    chapter: 'Limitations',
+    title: 'Limitations',
+    layout: 'bottom',
+    grid: '1fr',
+    cols: [
+      [{ ul: [
+        'The backtest covers three months, with results reported for three stocks.',
+        'A Sharpe ratio of 8.21 is far above the usual range. The authors note this themselves.',
+        'Each prediction takes 11 LLM calls and more than 20 tool calls, which is why the backtest is short.',
+        'The baselines are rule-based strategies, not other LLM agents.',
+        'There is no ablation, so the contribution of each role and of the debate is not measured.',
+        'The charts and Table 1 differ by a few points: on AAPL the chart ends near +29%, the table gives 26.62%.',
+      ] }],
+    ],
+    source: `${PAPER}, Sections 5–6`,
+  },
 ];
 
 export const CHAPTERS = [...new Set(STOPS.map((s) => s.chapter))];
