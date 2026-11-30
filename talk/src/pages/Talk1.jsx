@@ -48,7 +48,7 @@ export function Talk1() {
   return (
     <main className="site">
       <div className="site-inner">
-        <a className="site-back" href="#/">← Talks</a>
+        <a className="site-back" href="#/">← Slides</a>
         <p className="site-kicker">Talk 1 · APS1053 · December 1, 2026 · Xinze Li</p>
         <h1>LLM Agents in Finance: Orchestration, Training, Evaluation</h1>
         <p className="site-lead">

@@ -16,7 +16,7 @@ export function Home() {
     <main className="site">
       <div className="site-inner">
         <p className="site-kicker">APS1053 · Xinze Li</p>
-        <h1>Talks</h1>
+        <h1>Slides</h1>
         <div className="site-cards two">
           <a className="site-card" href="#/talk1">
             <span className="site-tag">Talk 1 · December 1, 2026</span>

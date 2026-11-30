@@ -1,4 +1,4 @@
-# APS1053 talks
+# APS1053 slides
 
 One site for both talks, built into a single self-contained file: `dist/index.html`. Open it in a browser; it works offline. The papers themselves are not in the repository; `scripts/figures.py` expects their arXiv sources in `../tauric-research/papers/` (Talk 1) and `../crypto-factor-dsl/papers/` (Talk 2).
 
