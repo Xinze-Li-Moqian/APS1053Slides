@@ -216,6 +216,42 @@
   color: #ededed;
 }
 
+/* Python, coloured as in the panels */
+.card-page pre .tok-keyword {
+  color: #ff7b72;
+}
+
+.card-page pre .tok-def,
+.card-page pre .tok-call {
+  color: #d2a8ff;
+}
+
+.card-page pre .tok-def {
+  font-weight: 600;
+}
+
+.card-page pre .tok-string {
+  color: #a5d6ff;
+}
+
+.card-page pre .tok-field {
+  color: #ffa657;
+}
+
+.card-page pre .tok-number {
+  color: #79c0ff;
+}
+
+.card-page pre .tok-comment {
+  color: #8b949e;
+}
+
+/* text that is not code (a report): wrapped, a little smaller */
+.card-page pre:has(> code.language-text) {
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
 .card-page table {
   width: 100%;
   margin: 0 0 14px;
