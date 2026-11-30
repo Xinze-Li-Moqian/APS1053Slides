@@ -21,8 +21,8 @@ import REGIONS from '../figures/dark/regions.json';
 //   detail   { fig, mark, tone }: the figure that opens under the main one, and the modules of it to light;
 //            or { math: [{ label, tex, wide }] }: formulas that open there instead, two to a row (a wide one alone)
 // A block of the panel can also be { math } (TeX).
-// CARDS (optional) are asides that a link in the text, [words](card:id), opens over the page: see
-// components/Card.jsx.
+// A link in the text, [words](card:id), opens a card of src/cards/ over the page (components/Card.jsx); CARDS
+// (optional) adds cards that only this walk uses.
 // A mark can also name a line of a figure (its `paths` in regions.json), which is lit along its length.
 // The arrows of a figure (its `arrows` in regions.json, found by scripts/figures.py) light up by themselves
 // when they point into a lit module, or when both the modules they join are lit.
@@ -163,7 +163,7 @@ function Figure({ fig, box, marks, open, onOpen }) {
  * past the first (-1) or the last (+1) stop.
  */
 export function FigureWalk({ content, route, title, back = { href: '#/talk1', label: '← Talk 1' }, start = 0, onLeave }) {
-  const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN, CARDS = {} } = content;
+  const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN, CARDS } = content;
   const LAST = STOPS.length - 1;
   const INDEX_OF = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
   const FIRST_OF = Object.fromEntries(CHAPTERS.map((c) => [c, STOPS.findIndex((s) => s.chapter === c)]));

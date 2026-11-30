@@ -9,7 +9,9 @@ import langgraphLogo from '../figures/langgraph-logo.svg';
 //   { math } TeX               { code, lang }          { fig, ratio, alt } a picture (a click enlarges it)
 //   { table: { head, rows, numeric, className } }                 { tech } the sentence with the Python and LangGraph logos
 // In text (and table cells), arXiv numbers and the names of cited papers link to arXiv; `backticks` mark code,
-// $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx).
+// $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx), [words](card:id#3)
+// one at its third page.
+export const BLOCKS = ['h', 'p', 'flag', 'math', 'ul', 'code', 'fig', 'table', 'tech'];
 
 /** A formula in TeX, typeset. */
 export function Formula({ tex, className = 'fw-math' }) {
@@ -55,7 +57,7 @@ const cite = (text, key) =>
     return i % 2 ? <Cite key={`${key}-c${i}`} text={bit} /> : bit;
   });
 
-const LINK = /\[([^\]]+)\]\(card:([\w-]+)\)/g;
+const LINK = /\[([^\]]+)\]\(card:([\w-]+)(?:#(\d+))?\)/g;
 
 /** Text with `code` between backticks, and [links](card:id) to cards. */
 export function Rich({ text }) {
@@ -71,7 +73,7 @@ export function Rich({ text }) {
   for (const m of text.matchAll(LINK)) {
     out.push(...code(text.slice(last, m.index), `t${last}`));
     out.push(
-      <CardLink key={`l${m.index}`} card={m[2]}>
+      <CardLink key={`l${m.index}`} card={m[2]} page={m[3] ? m[3] - 1 : 0}>
         {m[1]}
       </CardLink>,
     );
@@ -157,6 +159,7 @@ export function Block({ block, onZoom }) {
       </p>
     );
   }
+  if (import.meta.env.DEV) console.warn('A block of no known kind:', block);
   return null;
 }
 
