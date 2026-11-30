@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 548" width="1250" height="548" font-family="Helvetica, Arial, sans-serif">
+<rect width="1250" height="548" fill="#0a0a0f"/>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8e8e98"/></marker>
+<marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#79b8db"/></marker>
+</defs>
+<path d="M110 32 L110 50" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M200 63 L250 63" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<text x="225" y="58" font-size="12" fill="#8e8e93" text-anchor="middle" opacity="0.22">tool call</text>
+<path d="M250 78 L200 78" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M110 90 L110 112" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<text x="140" y="105" font-size="12" fill="#8e8e93" text-anchor="middle" opacity="0.22">done</text>
+<path d="M110 148 L110 170" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M200 183 L250 183" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M250 198 L200 198" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M110 210 L110 232" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M110 268 L110 290" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M200 303 L250 303" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M250 318 L200 318" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M110 330 L110 352" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M110 388 L110 410" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M200 423 L250 423" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M250 438 L200 438" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M110 450 L110 472" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M200 492 L440 492 L440 162 L470 162" fill="none" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)" opacity="0.22"/>
+<path d="M520 184 L520 300" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M580 300 L580 184" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<text x="550" y="248" font-size="12" fill="#8e8e93" text-anchor="middle" opacity="0.22">take turns</text>
+<path d="M630 162 C660 162 660 236 690 236" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<path d="M630 322 C660 322 660 250 690 250" fill="none" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)" opacity="0.22"/>
+<text x="666" y="296" font-size="12" fill="#8e8e93" text-anchor="middle" opacity="0.22">count ≥ 2n</text>
+<path d="M775 269 L775 400" fill="none" stroke="#79b8db" stroke-width="1.8" marker-end="url(#l)" opacity="1"/>
+<path d="M855 422 L895 422" fill="none" stroke="#79b8db" stroke-width="1.8" marker-end="url(#l)" opacity="1"/>
+<path d="M1035 422 L1095 422" fill="none" stroke="#79b8db" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#l)" opacity="1"/>
+<path d="M1145 400 L1105 314" fill="none" stroke="#79b8db" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#l)" opacity="1"/>
+<path d="M1025 314 L985 400" fill="none" stroke="#79b8db" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#l)" opacity="1"/>
+<text x="1065" y="372" font-size="12" fill="#8e8e93" text-anchor="middle" opacity="1">in turn</text>
+<path d="M1065 270 L1065 189" fill="none" stroke="#79b8db" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#l)" opacity="1"/>
+<path d="M910 400 L910 162 L990 162" fill="none" stroke="#79b8db" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#l)" opacity="1"/>
+<text x="902" y="290" font-size="12" fill="#8e8e93" text-anchor="end" opacity="1">count ≥ 3n</text>
+<path d="M1225 400 L1225 162 L1140 162" fill="none" stroke="#79b8db" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#l)" opacity="1"/>
+<path d="M1065 135 L1065 68" fill="none" stroke="#79b8db" stroke-width="1.8" marker-end="url(#l)" opacity="1"/>
+<g opacity="0.22">
+<rect x="70" y="4" width="80" height="28" rx="14.0" fill="#ededed" fill-opacity="0.14" stroke="#ededed" stroke-width="1.5"/>
+<text x="110.0" y="23.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">START</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="50" width="180" height="40" rx="6" fill="#e3c341" fill-opacity="0.14" stroke="#e3c341" stroke-width="1.5"/>
+<text x="110.0" y="75.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Market Analyst</text>
+</g>
+<g opacity="0.22">
+<rect x="250" y="50" width="168" height="40" rx="6" fill="#8e8e98" fill-opacity="0.14" stroke="#8e8e98" stroke-width="1.5"/>
+<text x="334.0" y="74.55" font-size="13" font-family="Menlo, Consolas, monospace" fill="#ededed" text-anchor="middle">tools_market</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="112" width="180" height="36" rx="6" fill="#686873" fill-opacity="0.14" stroke="#686873" stroke-width="1.5"/>
+<text x="110.0" y="134.55" font-size="13" fill="#8e8e93" text-anchor="middle">Msg Clear Market</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="170" width="180" height="40" rx="6" fill="#e3c341" fill-opacity="0.14" stroke="#e3c341" stroke-width="1.5"/>
+<text x="110.0" y="195.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Social Analyst</text>
+</g>
+<g opacity="0.22">
+<rect x="250" y="170" width="168" height="40" rx="6" fill="#8e8e98" fill-opacity="0.14" stroke="#8e8e98" stroke-width="1.5"/>
+<text x="334.0" y="194.55" font-size="13" font-family="Menlo, Consolas, monospace" fill="#ededed" text-anchor="middle">tools_social</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="232" width="180" height="36" rx="6" fill="#686873" fill-opacity="0.14" stroke="#686873" stroke-width="1.5"/>
+<text x="110.0" y="254.55" font-size="13" fill="#8e8e93" text-anchor="middle">Msg Clear Social</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="290" width="180" height="40" rx="6" fill="#e3c341" fill-opacity="0.14" stroke="#e3c341" stroke-width="1.5"/>
+<text x="110.0" y="315.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">News Analyst</text>
+</g>
+<g opacity="0.22">
+<rect x="250" y="290" width="168" height="40" rx="6" fill="#8e8e98" fill-opacity="0.14" stroke="#8e8e98" stroke-width="1.5"/>
+<text x="334.0" y="314.55" font-size="13" font-family="Menlo, Consolas, monospace" fill="#ededed" text-anchor="middle">tools_news</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="352" width="180" height="36" rx="6" fill="#686873" fill-opacity="0.14" stroke="#686873" stroke-width="1.5"/>
+<text x="110.0" y="374.55" font-size="13" fill="#8e8e93" text-anchor="middle">Msg Clear News</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="410" width="180" height="40" rx="6" fill="#e3c341" fill-opacity="0.14" stroke="#e3c341" stroke-width="1.5"/>
+<text x="110.0" y="435.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Fundamentals Analyst</text>
+</g>
+<g opacity="0.22">
+<rect x="250" y="410" width="168" height="40" rx="6" fill="#8e8e98" fill-opacity="0.14" stroke="#8e8e98" stroke-width="1.5"/>
+<text x="334.0" y="434.55" font-size="13" font-family="Menlo, Consolas, monospace" fill="#ededed" text-anchor="middle">tools_fundamentals</text>
+</g>
+<g opacity="0.22">
+<rect x="20" y="472" width="180" height="36" rx="6" fill="#686873" fill-opacity="0.14" stroke="#686873" stroke-width="1.5"/>
+<text x="110.0" y="494.55" font-size="13" fill="#8e8e93" text-anchor="middle">Msg Clear Fundamentals</text>
+</g>
+<g opacity="0.22">
+<rect x="470" y="140" width="160" height="44" rx="6" fill="#3fb950" fill-opacity="0.14" stroke="#3fb950" stroke-width="1.5"/>
+<text x="550.0" y="167.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Bull Researcher</text>
+</g>
+<g opacity="0.22">
+<rect x="470" y="300" width="160" height="44" rx="6" fill="#f85149" fill-opacity="0.14" stroke="#f85149" stroke-width="1.5"/>
+<text x="550.0" y="327.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Bear Researcher</text>
+</g>
+<g opacity="0.22">
+<rect x="690" y="215" width="170" height="54" rx="6" fill="#d2a8ff" fill-opacity="0.14" stroke="#d2a8ff" stroke-width="2.2"/>
+<text x="775.0" y="240.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Research Manager</text>
+<text x="775.0" y="260" font-size="11" fill="#d2a8ff" text-anchor="middle">deep-thinking model</text>
+</g>
+<g opacity="1">
+<rect x="695" y="400" width="160" height="44" rx="6" fill="#a371f7" fill-opacity="0.14" stroke="#a371f7" stroke-width="1.5"/>
+<text x="775.0" y="427.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Trader</text>
+</g>
+<g opacity="1">
+<rect x="895" y="400" width="140" height="44" rx="6" fill="#58a6ff" fill-opacity="0.14" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="965.0" y="427.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Risky Analyst</text>
+</g>
+<g opacity="1">
+<rect x="1095" y="400" width="140" height="44" rx="6" fill="#58a6ff" fill-opacity="0.14" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="1165.0" y="427.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Safe Analyst</text>
+</g>
+<g opacity="1">
+<rect x="995" y="270" width="140" height="44" rx="6" fill="#58a6ff" fill-opacity="0.14" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="1065.0" y="297.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Neutral Analyst</text>
+</g>
+<g opacity="1">
+<rect x="990" y="135" width="150" height="54" rx="6" fill="#d2a8ff" fill-opacity="0.14" stroke="#d2a8ff" stroke-width="2.2"/>
+<text x="1065.0" y="160.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">Risk Judge</text>
+<text x="1065.0" y="180" font-size="11" fill="#d2a8ff" text-anchor="middle">deep-thinking model</text>
+</g>
+<g opacity="1">
+<rect x="1025" y="40" width="80" height="28" rx="14.0" fill="#ededed" fill-opacity="0.14" stroke="#ededed" stroke-width="1.5"/>
+<text x="1065.0" y="59.25" font-size="15" font-weight="600" fill="#ededed" text-anchor="middle">END</text>
+</g>
+<g font-size="12" fill="#8e8e93">
+<path d="M470 520 L510 520" stroke="#8e8e98" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="520" y="524">add_edge: always the same next node</text>
+<path d="M790 520 L830 520" stroke="#8e8e98" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="840" y="524">add_conditional_edges: a function picks the next node</text>
+</g>
+</svg>

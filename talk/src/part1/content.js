@@ -152,7 +152,7 @@ export const STOPS = [
       [
         { tech: true },
         { ul: [
-          'Each agent is one function, and one node in a graph.',
+          'Each agent is one function, and one node in a [graph](card:ta-graph).',
           'An edge says which node runs next: `add_edge` always the same node, `add_conditional_edges` a function decides.',
           'All agents read from and write to one shared state.',
           'Release v1.0 (November 2026) is a rewrite with a different design.',

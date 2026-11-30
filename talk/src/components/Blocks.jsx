@@ -155,7 +155,10 @@ export function Block({ block, onZoom }) {
     return (
       <p>
         The code is in <img className="p1-logo python" src={pythonLogo} alt="Python" /> and uses{' '}
-        <img className="p1-logo" src={langgraphLogo} alt="LangGraph" />. We read release v0.1.0 (June 2025).
+        <CardLink card="ta-graph">
+          <img className="p1-logo" src={langgraphLogo} alt="LangGraph" />
+        </CardLink>
+        . We read release v0.1.0 (June 2025).
       </p>
     );
   }
