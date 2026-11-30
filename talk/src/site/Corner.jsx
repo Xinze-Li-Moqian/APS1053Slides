@@ -1,7 +1,7 @@
 // The way out, in the corner of every page: back to the author's homepage, and the code of this site. Faint until
 // pointed at, so that it stays out of the slides. A fork sets its own with VITE_HOME_URL and VITE_REPO_URL.
 
-const HOME = import.meta.env.VITE_HOME_URL ?? '/';
+const HOME = import.meta.env.VITE_HOME_URL ?? 'https://lixinze.xyz';
 const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-Li-Moqian/APS1053Talks';
 
 export function Corner() {
