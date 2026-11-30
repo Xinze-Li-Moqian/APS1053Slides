@@ -3,3 +3,7 @@ dist/
 .vite/
 .DS_Store
 Claude outputs/
+# the papers themselves (from arXiv), kept locally for scripts/figures.py
+papers/
+tauric-research/papers/
+crypto-factor-dsl/papers/

@@ -11,6 +11,7 @@ import { Part1 } from './pages/Part1.jsx';
 import { Part2 } from './pages/Part2.jsx';
 import { Part3 } from './pages/Part3.jsx';
 import { Talk2 } from './pages/Talk2.jsx';
+import { Corner } from './site/Corner.jsx';
 
 // The pages:
 //   #/                 the two talks
@@ -57,4 +58,9 @@ function App() {
   return <Home />;
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <>
+    <App />
+    <Corner />
+  </>,
+);

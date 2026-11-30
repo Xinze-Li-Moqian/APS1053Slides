@@ -149,3 +149,35 @@ a.site-card:hover,
     grid-template-columns: 1fr;
   }
 }
+
+/* the way out, in the top right corner of every page (Corner.jsx): faint until pointed at */
+.corner {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 50;
+  display: flex;
+  gap: 16px;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+
+.corner:hover,
+.corner:focus-within {
+  opacity: 1;
+}
+
+.corner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ededed;
+  text-decoration: none;
+}
+
+.corner a:hover {
+  color: #79b8db;
+}
