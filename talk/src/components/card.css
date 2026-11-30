@@ -411,3 +411,29 @@
   color: #79b8db;
   text-decoration-color: currentColor;
 }
+
+/* the lit places of a report or a debate (Blocks.jsx): a fact taken from a report, and what the writer says of
+   another agent or concludes; the colours of a field of the state and of a link */
+mark.lit-fact,
+mark.lit-say {
+  padding: 1px 2px;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+mark.lit-fact {
+  background: rgb(255 166 87 / 20%);
+  color: #ffc48a;
+}
+
+mark.lit-say {
+  background: rgb(121 184 219 / 20%);
+  color: #a8d6ef;
+}
+
+/* **the point of a sentence** in running text (Blocks.jsx), in panels, cards and the windows of terms */
+strong.point {
+  color: #f5f5f7;
+  font-weight: 700;
+}

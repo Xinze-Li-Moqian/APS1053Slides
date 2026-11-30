@@ -77,7 +77,7 @@ export const STOPS = [
     grid: '0.85fr 2fr',
     cols: [
       [
-        { p: 'A backtest from June 1 to August 31, 2024, on six tickers. The other models get the same inputs: three small, four large, three reasoning models.' },
+        { p: 'A [backtest](term:backtest) from June 1 to August 31, 2024, on six tickers. The other models get the same inputs: three small, four large, three reasoning models.' },
         { ul: [
           'Against Qwen-4B, a model the size of its backbone (Qwen3-4B): from below zero on five tickers to above zero on all six.',
           'Against the best other model on each ticker: ahead on NVDA and AAPL (by 0.02), behind on the other four.',
@@ -107,9 +107,9 @@ export const STOPS = [
     cols: [
       [
         { ul: [
-          'Return: first or second on every ticker.',
-          'Hit rate: near the top, except on META.',
-          'Drawdown: in the middle or near the bottom. It does not take less risk than the others.',
+          '[Return](term:return): first or second on every ticker.',
+          '[Hit rate](term:hit-rate): near the top, except on META.',
+          '[Drawdown](term:drawdown): in the middle or near the bottom. It does not take less risk than the others.',
         ] },
       ],
       [
@@ -354,11 +354,12 @@ export const STOPS = [
       [{ ul: [
         'The test window is inside the training period: the data runs from January 2024 to May 2025, and June to August 2024 is cut out of it. The model trained on the nine months after the test.',
         'Three months, six large tickers, one backtest each: no spread over runs is reported.',
-        'Every baseline is a language model: there is no buy-and-hold, so how much of the return is the market itself is not shown.',
+        'The backtest setup is not stated: how the five actions become [position](term:position) sizes, at what price they are executed, and whether trading and [short-selling](term:long-short) [costs](term:transaction-cost) are charged.',
+        'Every baseline is a language model: there is no [buy-and-hold](term:buy-and-hold), so how much of the return is the market itself is not shown.',
         'Qwen3, the backbone and the strongest baseline, was released in 2025: its pretraining may include the test months.',
         'Text and tables disagree: on NVDA the text and the heatmap give a Sharpe of 1.88, the table 2.72 (the same as SFT only); the text calls 64.0% on SPY a leading hit rate (Qwen3-32B: 70.4%); and GOOGL, named in the evaluation, is in no table.',
         'The training data (Tauric-TR1-DB) is not public, so the results cannot be reproduced.',
-        'The authors: training on large-cap AI stocks in the 2024–2025 rally gives a long bias; they recommend the model as a research tool, not for high-stakes trading.',
+        'The authors: training on large-cap AI stocks in the 2024–2025 rally gives a [long bias](term:long-bias); they recommend the model as a research tool, not for high-stakes trading.',
       ] }],
     ],
     source: `${PAPER}, Sections 3–5 and Industrial Applications and Future Work`,

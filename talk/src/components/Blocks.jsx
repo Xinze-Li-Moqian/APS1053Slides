@@ -1,16 +1,23 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import { Code } from '../deck/Code.jsx';
 import { CardLink } from './CardLink.jsx';
+import { TermLink, TermSpot } from './Term.jsx';
 import pythonLogo from '../figures/python-logo.svg';
 import langgraphLogo from '../figures/langgraph-logo.svg';
 
 // What a panel or a card says, as a list of blocks:
 //   { h } a small heading      { p } a paragraph       { ul } a list        { flag } our remark, in red
 //   { math } TeX               { code, lang }          { fig, ratio, alt } a picture (a click enlarges it)
+//   in a { code } of lang 'text' (a report, a turn of a debate), ++words++ are lit as a fact taken from a report
+//     and ==words== as what the writer says of another agent, or concludes: the places the notes beside it point at
+//   { fig, ..., spots: { view: [w, h], items: [{ box | path, title, text }] } } a picture whose parts explain
+//     themselves: each item is a spot over the picture, in the coordinates of `view`, that opens a small window
 //   { table: { head, rows, numeric, className } }                 { tech } the sentence with the Python and LangGraph logos
 // In text (and table cells), arXiv numbers and the names of cited papers link to arXiv; `backticks` mark code,
 // $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx), [words](card:id#3)
-// one at its third page.
+// one at its third page; **words** are the point of a sentence, set bold and bright; [words](term:id) is a term, which explains itself in a small window when pointed at
+// (components/Term.jsx).
 export const BLOCKS = ['h', 'p', 'flag', 'math', 'ul', 'code', 'fig', 'table', 'tech'];
 
 /** A formula in TeX, typeset. */
@@ -57,10 +64,22 @@ const cite = (text, key) =>
     return i % 2 ? <Cite key={`${key}-c${i}`} text={bit} /> : bit;
   });
 
-const LINK = /\[([^\]]+)\]\(card:([\w-]+)(?:#(\d+))?\)/g;
+const LINK = /\[([^\]]+)\]\((card|term):([\w-]+)(?:#(\d+))?\)/g;
 
-/** Text with `code` between backticks, and [links](card:id) to cards. */
+/** Text with `code` between backticks, [links](card:id) to cards and [terms](term:id). */
 export function Rich({ text }) {
+  // **the point of the sentence**, which can hold code, TeX and links of its own
+  if (text.includes('**')) {
+    return text.split(/(\*\*[^*]+\*\*)/).map((bit, i) =>
+      i % 2 ? (
+        <strong key={i} className="point">
+          <Rich text={bit.slice(2, -2)} />
+        </strong>
+      ) : (
+        <Rich key={i} text={bit} />
+      ),
+    );
+  }
   // `code` and $inline TeX$
   const code = (part, key) =>
     part.split(/(`[^`]+`|\$[^$]+\$)/).map((bit, i) => {
@@ -73,14 +92,61 @@ export function Rich({ text }) {
   for (const m of text.matchAll(LINK)) {
     out.push(...code(text.slice(last, m.index), `t${last}`));
     out.push(
-      <CardLink key={`l${m.index}`} card={m[2]} page={m[3] ? m[3] - 1 : 0}>
-        {m[1]}
-      </CardLink>,
+      m[2] === 'term' ? (
+        <TermLink key={`l${m.index}`} term={m[3]} Rich={Rich}>
+          {m[1]}
+        </TermLink>
+      ) : (
+        <CardLink key={`l${m.index}`} card={m[3]} page={m[4] ? m[4] - 1 : 0}>
+          {m[1]}
+        </CardLink>
+      ),
     );
     last = m.index + m[0].length;
   }
   out.push(...code(text.slice(last), `t${last}`));
   return out;
+}
+
+/** A picture with spots over it: each one opens a small window that says what that part is (Term.jsx). */
+function Spots({ block, onZoom }) {
+  const img = useRef(null);
+  const [box, setBox] = useState(null); // where the picture is, so that the spots lie exactly over it
+  useLayoutEffect(() => {
+    const fit = () => {
+      const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = img.current;
+      setBox({ left, top, width, height });
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(img.current);
+    return () => watch.disconnect();
+  }, []);
+  const { view, items } = block.spots;
+  return (
+    <div className="fig-spots">
+      <img ref={img} className="p1-figure" src={block.fig} alt={block.alt} style={{ aspectRatio: block.ratio }} title="Click a node or an edge; elsewhere to enlarge" onClick={() => onZoom(block)} />
+      {box && (
+        <svg viewBox={`0 0 ${view[0]} ${view[1]}`} style={box}>
+          {items.map((item, i) => (
+            <TermSpot key={i} entry={item} box={item.box} path={item.path} Rich={Rich} />
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+}
+
+/** Text of a report or a debate, with its lit places: ++a fact++ and ==a stance== (see the top of this file). */
+function marked(text) {
+  return text.split(/(\+\+[\s\S]+?\+\+|==[\s\S]+?==)/).map((bit, i) => {
+    if (i % 2 === 0) return bit;
+    return (
+      <mark key={i} className={bit.startsWith('+') ? 'lit-fact' : 'lit-say'}>
+        {bit.slice(2, -2)}
+      </mark>
+    );
+  });
 }
 
 export function Block({ block, onZoom }) {
@@ -105,6 +171,13 @@ export function Block({ block, onZoom }) {
       </ul>
     );
   }
+  if (block.code && block.lang === 'text') {
+    return (
+      <pre>
+        <code className="language-text">{marked(block.code)}</code>
+      </pre>
+    );
+  }
   if (block.code) {
     return (
       <pre>
@@ -112,6 +185,7 @@ export function Block({ block, onZoom }) {
       </pre>
     );
   }
+  if (block.fig && block.spots) return <Spots block={block} onZoom={onZoom} />;
   if (block.fig) {
     return (
       <img

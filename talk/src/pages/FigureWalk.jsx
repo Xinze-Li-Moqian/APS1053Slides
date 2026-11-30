@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Block, Formula, Rich } from '../components/Blocks.jsx';
-import { CardProvider } from '../components/Card.jsx';
+import { CardProvider, useCard } from '../components/Card.jsx';
+import { TermSpot } from '../components/Term.jsx';
+import { TERMS } from '../terms/index.js';
 import { HEIGHT, Stage, WIDTH } from '../site/Stage.jsx';
 import REGIONS from '../figures/dark/regions.json';
 
@@ -61,9 +63,17 @@ function fit(area, aspect, middle = false) {
 
 /**
  * One figure, with its modules as buttons. `marks` are lit and the rest is dimmed;
- * `open` (region id -> stop id) are the modules a click goes somewhere from.
+ * `open` (region id -> stop id) are the modules a click goes somewhere from. A module can open a card instead of
+ * going to a stop: its target is then written as in a link, 'card:ta-risk' or 'card:ta-risk#2' for its second page.
+ * With 'term:execution' it explains itself instead, in the small window of that term (components/Term.jsx).
  */
 function Figure({ fig, box, marks, open, onOpen, picked }) {
+  const card = useCard();
+  const press = (id) => {
+    const link = /^card:([\w-]+)(?:#(\d+))?$/.exec(open[id]);
+    if (link) card.open(link[1], link[2] ? link[2] - 1 : 0);
+    else onOpen(open[id], id);
+  };
   const { size, regions, paths = {}, arrows = [] } = REGIONS[fig.name];
   const [W, H] = size;
   const pad = Math.max(W, H) * 0.004;
@@ -149,11 +159,18 @@ function Figure({ fig, box, marks, open, onOpen, picked }) {
             style={{ stroke: colour, color: colour, animationDelay: `${i * 70}ms` }}
           />
         ))}
-        {spots.map((id) => (
-          <rect key={id} className="fw-spot" {...rect(id)} rx={pad * 2} onClick={() => onOpen(open[id], id)}>
-            <title>{id}</title>
-          </rect>
-        ))}
+        {spots.map((id) => {
+          const term = /^term:([\w-]+)$/.exec(open[id]);
+          if (term) {
+            const at = rect(id);
+            return <TermSpot key={id} entry={TERMS[term[1]]} box={[at.x, at.y, at.width, at.height]} rx={pad * 2} Rich={Rich} />;
+          }
+          return (
+            <rect key={id} className="fw-spot" {...rect(id)} rx={pad * 2} onClick={() => press(id)}>
+              <title>{id}</title>
+            </rect>
+          );
+        })}
       </svg>
     </div>
   );

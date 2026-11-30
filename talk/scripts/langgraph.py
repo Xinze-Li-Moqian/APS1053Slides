@@ -4,8 +4,13 @@ ground: every node and every edge of the code, solid for add_edge and dashed for
 One SVG per page of the card src/cards/ta-graph.js, each lighting one part of the same drawing:
 
     python3 scripts/langgraph.py      ->  src/figures/dark/tradingagents-graph-{all,analysts,debate,risk}.svg
+                                      ->  src/figures/dark/tradingagents-graph.json
+
+The JSON holds where every node and edge is drawn (the box of a node, the path of an edge named "from>to"), so
+that the card can put a spot on each one that explains it.
 """
 
+import json
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / 'src' / 'figures' / 'dark'
@@ -18,7 +23,7 @@ COLOUR = {
 }
 
 NODES = {}  # id: (x, y, w, h, kind, label, part)
-EDGES = []  # (path, conditional, part, label, label_xy)
+EDGES = []  # (path, conditional, part, label, label_xy, 'from>to')
 
 ANALYSTS = ['Market', 'Social', 'News', 'Fundamentals']
 
@@ -27,48 +32,48 @@ def node(nid, x, y, w, h, kind, label, part):
     NODES[nid] = (x, y, w, h, kind, label, part)
 
 
-def edge(d, conditional, part, label=None, at=None):
-    EDGES.append((d, conditional, part, label, at))
+def edge(ends, d, conditional, part, label=None, at=None):
+    EDGES.append((d, conditional, part, label, at, ends))
 
 
 # ---------- the drawing ----------
 node('start', 70, 4, 80, 28, 'end', 'START', 'analysts')
-edge('M110 32 L110 50', False, 'analysts')
+edge('start>a0', 'M110 32 L110 50', False, 'analysts')
 for i, name in enumerate(ANALYSTS):
     y = 50 + i * 120
     node(f'a{i}', 20, y, 180, 40, 'analyst', f'{name} Analyst', 'analysts')
     node(f't{i}', 250, y, 168, 40, 'tool', f'tools_{name.lower()}', 'analysts')
     node(f'c{i}', 20, y + 62, 180, 36, 'clear', f'Msg Clear {name}', 'analysts')
-    edge(f'M200 {y + 13} L250 {y + 13}', True, 'analysts', 'tool call' if i == 0 else None, (225, y + 8))
-    edge(f'M250 {y + 28} L200 {y + 28}', False, 'analysts')
-    edge(f'M110 {y + 40} L110 {y + 62}', True, 'analysts', 'done' if i == 0 else None, (140, y + 55))
+    edge(f'a{i}>t{i}', f'M200 {y + 13} L250 {y + 13}', True, 'analysts', 'tool call' if i == 0 else None, (225, y + 8))
+    edge(f't{i}>a{i}', f'M250 {y + 28} L200 {y + 28}', False, 'analysts')
+    edge(f'a{i}>c{i}', f'M110 {y + 40} L110 {y + 62}', True, 'analysts', 'done' if i == 0 else None, (140, y + 55))
     if i < 3:
-        edge(f'M110 {y + 98} L110 {y + 120}', False, 'analysts')
-edge('M200 492 L440 492 L440 162 L470 162', False, 'debate')
+        edge(f'c{i}>a{i + 1}', f'M110 {y + 98} L110 {y + 120}', False, 'analysts')
+edge('c3>bull', 'M200 492 L440 492 L440 162 L470 162', False, 'debate')
 
 node('bull', 470, 140, 160, 44, 'bull', 'Bull Researcher', 'debate')
 node('bear', 470, 300, 160, 44, 'bear', 'Bear Researcher', 'debate')
 node('rm', 690, 215, 170, 54, 'judge', 'Research Manager', 'debate')
-edge('M520 184 L520 300', True, 'debate')
-edge('M580 300 L580 184', True, 'debate', 'take turns', (550, 248))
-edge('M630 162 C660 162 660 236 690 236', True, 'debate')
-edge('M630 322 C660 322 660 250 690 250', True, 'debate', 'count ≥ 2n', (666, 296))
+edge('bull>bear', 'M520 184 L520 300', True, 'debate')
+edge('bear>bull', 'M580 300 L580 184', True, 'debate', 'take turns', (550, 248))
+edge('bull>rm', 'M630 162 C660 162 660 236 690 236', True, 'debate')
+edge('bear>rm', 'M630 322 C660 322 660 250 690 250', True, 'debate', 'count ≥ 2n', (666, 296))
 
 node('trader', 695, 400, 160, 44, 'trader', 'Trader', 'risk')
-edge('M775 269 L775 400', False, 'risk')
+edge('rm>trader', 'M775 269 L775 400', False, 'risk')
 node('risky', 895, 400, 140, 44, 'risk', 'Risky Analyst', 'risk')
 node('safe', 1095, 400, 140, 44, 'risk', 'Safe Analyst', 'risk')
 node('neutral', 995, 270, 140, 44, 'risk', 'Neutral Analyst', 'risk')
 node('judge', 990, 135, 150, 54, 'judge', 'Risk Judge', 'risk')
 node('end', 1025, 40, 80, 28, 'end', 'END', 'risk')
-edge('M855 422 L895 422', False, 'risk')
-edge('M1035 422 L1095 422', True, 'risk')
-edge('M1145 400 L1105 314', True, 'risk')
-edge('M1025 314 L985 400', True, 'risk', 'in turn', (1065, 372))
-edge('M1065 270 L1065 189', True, 'risk')
-edge('M910 400 L910 162 L990 162', True, 'risk', 'count ≥ 3n', (902, 290))
-edge('M1225 400 L1225 162 L1140 162', True, 'risk')
-edge('M1065 135 L1065 68', False, 'risk')
+edge('trader>risky', 'M855 422 L895 422', False, 'risk')
+edge('risky>safe', 'M1035 422 L1095 422', True, 'risk')
+edge('safe>neutral', 'M1145 400 L1105 314', True, 'risk')
+edge('neutral>risky', 'M1025 314 L985 400', True, 'risk', 'in turn', (1065, 372))
+edge('neutral>judge', 'M1065 270 L1065 189', True, 'risk')
+edge('risky>judge', 'M910 400 L910 162 L990 162', True, 'risk', 'count ≥ 3n', (902, 290))
+edge('safe>judge', 'M1225 400 L1225 162 L1140 162', True, 'risk')
+edge('judge>end', 'M1065 135 L1065 68', False, 'risk')
 
 DEEP = {'rm', 'judge'}  # the two nodes that use the deep-thinking model
 
@@ -88,7 +93,7 @@ def svg(lit):
             f'<path d="M0 0 L10 5 L0 10 z" fill="{colour}"/></marker>'
         )
     out.append('</defs>')
-    for d, conditional, part, label, at in EDGES:
+    for d, conditional, part, label, at, _ in EDGES:
         colour, mark = (LIT, 'l') if lit and part in lit else (EDGE, 'a')
         dash = ' stroke-dasharray="6 5"' if conditional else ''
         out.append(
@@ -142,3 +147,11 @@ if __name__ == '__main__':
         path = OUT / f'tradingagents-graph-{name}.svg'
         path.write_text(svg(lit))
         print(path.relative_to(OUT.parent.parent.parent))
+    where = {
+        'view': [W, H],
+        'nodes': {nid: [x, y, w, h] for nid, (x, y, w, h, *_) in NODES.items()},
+        'edges': {ends: {'path': d, 'conditional': conditional} for d, conditional, _, _, _, ends in EDGES},
+    }
+    path = OUT / 'tradingagents-graph.json'
+    path.write_text(json.dumps(where, indent=1) + '\n')
+    print(path.relative_to(OUT.parent.parent.parent))

@@ -81,19 +81,19 @@ export const STOPS = [
     grid: '0.9fr 1fr 1fr 1fr',
     cols: [
       [
-        { p: 'A backtest from January 1 to March 29, 2024: a decision every trading day. Five baselines: buy and hold, and four rules on prices.' },
+        { p: 'A [backtest](term:backtest) from January 1 to March 29, 2024: a decision every trading day. Five baselines: [buy and hold](term:buy-and-hold), and four [rules on prices](term:technical-rule).' },
         { ul: [
-          'Return and Sharpe ratio: TradingAgents first on all three stocks.',
-          'Drawdown: not first. A rule that rarely trades loses less.',
+          '[Return](term:return) and [Sharpe ratio](card:sharpe): TradingAgents first on all three stocks.',
+          '[Drawdown](term:drawdown): not first. A rule that rarely trades loses less.',
           'No baseline reads news or uses a language model.',
         ] },
       ],
       [{ h: 'AAPL' }, { table: { numeric: true, className: 'compact', head: ['', 'Return', 'Sharpe', 'Drawdown'], rows: [
         ['Buy and hold', '−5.23%', '−1.29', '11.90%'],
-        ['MACD', '−1.49%', '−0.81', '4.53%'],
-        ['KDJ+RSI', '2.05%', '1.64', '1.09%'],
-        ['ZMR', '0.57%', '0.17', '0.86%'],
-        ['SMA', '−3.20%', '−1.72', '3.67%'],
+        ['[MACD](term:macd)', '−1.49%', '−0.81', '4.53%'],
+        ['[KDJ+RSI](term:kdj-rsi)', '2.05%', '1.64', '1.09%'],
+        ['[ZMR](term:zmr)', '0.57%', '0.17', '0.86%'],
+        ['[SMA](term:sma)', '−3.20%', '−1.72', '3.67%'],
         ['TradingAgents', '26.62%', '8.21', '0.91%'],
       ] } }],
       [{ h: 'GOOGL' }, { table: { numeric: true, className: 'compact', head: ['', 'Return', 'Sharpe', 'Drawdown'], rows: [
@@ -257,7 +257,8 @@ export const STOPS = [
         '    return {"messages": [result],',
         '            "market_report": result.content}',
       ) },
-      { p: 'In detail: [its tools](card:ta-market), [what the paper ran](card:ta-market#2), and [a sample report](card:ta-market#3), on Apple.' },
+      { p: 'In detail:' },
+      { ul: ['[Tools](card:ta-market): every tool the code gives it', '[Tool calls](card:ta-market#2): what it called in the paper\'s example', '[Sample report](card:ta-market#3): the report it then wrote'] },
     ],
     source: 'Simplified from agents/analysts/market_analyst.py, release v0.1.0',
   },
@@ -275,7 +276,8 @@ export const STOPS = [
         'else:                                  # cached data',
         '    tools = [get_reddit_stock_info]',
       ) },
-      { p: 'By default its one tool is a web search by another model. In detail: [its tools](card:ta-social), [the search, exactly](card:ta-social#2), [what the paper ran](card:ta-social#3), and [a sample report](card:ta-social#4).' },
+      { p: 'By default its one tool is a web search by another model. In detail:' },
+      { ul: ['[Tools](card:ta-social): every tool the code gives it', '[Default tool](card:ta-social#2): the code of its web search', '[Tool calls](card:ta-social#3): what it called in the paper\'s example', '[Sample report](card:ta-social#4): the report it then wrote'] },
     ],
     source: 'Simplified from agents/analysts/social_media_analyst.py and dataflows/interface.py, release v0.1.0',
   },
@@ -295,7 +297,8 @@ export const STOPS = [
         '    tools = [get_finnhub_news, get_reddit_news,',
         '             get_google_news]',
       ) },
-      { p: 'In detail: [its tools](card:ta-news), [the search, exactly](card:ta-news#2), [what the paper ran](card:ta-news#3), and [a sample report](card:ta-news#4).' },
+      { p: 'In detail:' },
+      { ul: ['[Tools](card:ta-news): every tool the code gives it', '[Default tool](card:ta-news#2): the code of its web search', '[Tool calls](card:ta-news#3): what it called in the paper\'s example', '[Sample report](card:ta-news#4): the report it then wrote'] },
     ],
     source: 'Simplified from agents/analysts/news_analyst.py, release v0.1.0; the cards, also from the appendix of TradingAgents (2024)',
   },
@@ -316,7 +319,8 @@ export const STOPS = [
         '             get_simfin_balance_sheet,',
         '             get_simfin_cashflow, get_simfin_income_stmt]',
       ) },
-      { p: 'By default the numbers come from a web search, offline from SimFin and Finnhub. In detail: [its tools](card:ta-fundamentals), [the search, exactly](card:ta-fundamentals#2), [what the paper ran](card:ta-fundamentals#3), and [a sample report](card:ta-fundamentals#4).' },
+      { p: 'By default the numbers come from a web search, offline from SimFin and Finnhub. In detail:' },
+      { ul: ['[Tools](card:ta-fundamentals): every tool the code gives it', '[Default tool](card:ta-fundamentals#2): the code of its web search', '[Tool calls](card:ta-fundamentals#3): what it called in the paper\'s example', '[Sample report](card:ta-fundamentals#4): the report it then wrote'] },
     ],
     source: 'Simplified from agents/analysts/fundamentals_analyst.py and dataflows/interface.py, release v0.1.0',
   },
@@ -359,6 +363,7 @@ export const STOPS = [
         '        **debate, "current_response": argument,',
         '        "count": debate["count"] + 1}}',
       ) },
+      { p: 'An example: [what the Bull wrote about Apple](card:ta-debate).' },
     ],
     source: 'Simplified from agents/researchers/bull_researcher.py, release v0.1.0',
   },
@@ -403,6 +408,7 @@ export const STOPS = [
         '        return "Bear Researcher"',
         '    return "Bull Researcher"',
       ) },
+      { p: 'An example: [what the Bear answered about Apple](card:ta-debate#2), and [the two readings side by side](card:ta-debate#3).' },
     ],
     source: 'Simplified from graph/conditional_logic.py, release v0.1.0',
   },
@@ -436,7 +442,7 @@ export const STOPS = [
     layout: 'side',
     mark: ['researchers'],
     blocks: [
-      { p: 'Reads the whole debate and decides. This is the facilitator in the paper. It is one of two nodes that use the deep-thinking model. Writes `investment_plan`.' },
+      { p: 'Reads the whole debate and decides. This is the facilitator in the paper. It is one of two nodes that use the [deep-thinking model](card:ta-models#2). Writes `investment_plan`.' },
       { code: code(
         'def research_manager_node(state):',
         '    history = state["investment_debate_state"]["history"]',
@@ -457,7 +463,10 @@ export const STOPS = [
     layout: 'detail',
     mark: ['trader'],
     detail: { fig: 'trader' },
-    blocks: [{ p: 'The trader reads the reports and the debate, then gives a decision with its reasoning.' }],
+    blocks: [
+      { p: 'The trader reads the reports and the debate, then gives a decision with its reasoning.' },
+      { p: 'On Apple: [what it is given](card:ta-trader), [what it writes](card:ta-trader#2), [where that goes](card:ta-trader#3). The boxes of the figure open the same pages.' },
+    ],
     source: `Figure 4 of ${PAPER}`,
   },
   {
@@ -492,7 +501,10 @@ export const STOPS = [
     layout: 'detail',
     mark: ['aggressive', 'conservative', 'neutral', 'manager'],
     detail: { fig: 'risk' },
-    blocks: [{ p: "Three risk agents review the trader's plan, and the manager makes the final decision." }],
+    blocks: [
+      { p: "Three risk agents review the trader's plan, and the manager makes the final decision." },
+      { p: 'What each one wrote about Apple: [Risky](card:ta-risk), [Safe](card:ta-risk#2), [Neutral](card:ta-risk#3), [the report](card:ta-risk#4), [the manager](card:ta-risk#5). The boxes of the figure open the same pages.' },
+    ],
     source: `Figure 5 of ${PAPER}`,
   },
   {
@@ -524,7 +536,7 @@ export const STOPS = [
     layout: 'side',
     mark: ['manager'],
     blocks: [
-      { p: 'Reads the risk discussion and writes `final_trade_decision`, with the deep-thinking model. This is the fund manager in the paper. A last model call extracts BUY, SELL, or HOLD from that text.' },
+      { p: 'Reads the risk discussion and writes `final_trade_decision`, with the [deep-thinking model](card:ta-models#2). This is the fund manager in the paper. A last model call extracts BUY, SELL, or HOLD from that text.' },
       { code: code(
         'def risk_manager_node(state):',
         '    history = state["risk_debate_state"]["history"]',
@@ -538,6 +550,88 @@ export const STOPS = [
   },
 
   // ---------- State ----------
+  // The state first, as a table that fills over three stops (the rows are the same, the columns fill in), then
+  // the design choice it serves.
+  {
+    id: 'state',
+    chapter: 'State',
+    title: 'Shared state: one table for all agents',
+    layout: 'bottom',
+    grid: '1fr 2.1fr',
+    cols: [
+      [
+        { p: 'The agents do not send messages to each other. **They share one table**, the state: each row has a fixed name, and starts empty.' },
+        { p: 'In the code it is a class with one field for each row: [AgentState](term:agent-state).' },
+      ],
+      [{ table: { className: 'fields', head: ['Field', 'Written by', 'Read by'], rows: [
+          ['`company_of_interest`, `trade_date`', '', ''],
+          ['`market_report`', '', ''],
+          ['`sentiment_report`', '', ''],
+          ['`news_report`', '', ''],
+          ['`fundamentals_report`', '', ''],
+          ['`investment_debate_state`', '', ''],
+          ['`investment_plan`', '', ''],
+          ['`trader_investment_plan`', '', ''],
+          ['`risk_debate_state`', '', ''],
+          ['`final_trade_decision`', '', ''],
+      ] } }],
+    ],
+    source: 'The fields of AgentState, agents/utils/agent_states.py, release v0.1.0; who writes and reads each one, from the code of each agent',
+  },
+  {
+    id: 'state-write',
+    chapter: 'State',
+    title: 'Shared state: each agent writes its own row',
+    layout: 'bottom',
+    mark: ['market', 'social', 'news', 'fundamentals'],
+    grid: '1fr 2.1fr',
+    cols: [
+      [
+        { p: '**Each agent writes its own row** and leaves the others as they are. The four analysts go first: each one writes its report.' },
+        { p: 'An agent hands back only what it changes; LangGraph puts it into the table.' },
+      ],
+      [{ table: { className: 'fields', head: ['Field', 'Written by', 'Read by'], rows: [
+          ['`company_of_interest`, `trade_date`', 'the caller, at the start', ''],
+          ['`market_report`', 'Market Analyst', ''],
+          ['`sentiment_report`', 'Social Analyst', ''],
+          ['`news_report`', 'News Analyst', ''],
+          ['`fundamentals_report`', 'Fundamentals Analyst', ''],
+          ['`investment_debate_state`', '', ''],
+          ['`investment_plan`', '', ''],
+          ['`trader_investment_plan`', '', ''],
+          ['`risk_debate_state`', '', ''],
+          ['`final_trade_decision`', '', ''],
+      ] } }],
+    ],
+    source: 'The fields of AgentState, agents/utils/agent_states.py, release v0.1.0; who writes and reads each one, from the code of each agent',
+  },
+  {
+    id: 'state-read',
+    chapter: 'State',
+    title: 'Shared state: later agents read the rows they need',
+    layout: 'bottom',
+    mark: ['researchers', 'trader', 'risk', 'manager'],
+    grid: '1fr 2.1fr',
+    cols: [
+      [
+        { p: '**A later agent reads the rows it needs, by name.** One report is read by five agents, and each reads what the analyst wrote, not a retelling.' },
+        { p: 'The gross margin of 46.21% in `fundamentals_report` comes back exact in the turn of the Bull and in that of Risky: [the report](card:ta-report#2), [the Bull](card:ta-report#3), [Risky](card:ta-risk).' },
+      ],
+      [{ table: { className: 'fields', head: ['Field', 'Written by', 'Read by'], rows: [
+          ['`company_of_interest`, `trade_date`', 'the caller, at the start', 'the analysts, the Trader'],
+          ['`market_report`', 'Market Analyst', 'Bull, Bear, Risky, Safe, Neutral'],
+          ['`sentiment_report`', 'Social Analyst', 'Bull, Bear, Risky, Safe, Neutral'],
+          ['`news_report`', 'News Analyst', 'Bull, Bear, Risky, Safe, Neutral'],
+          ['`fundamentals_report`', 'Fundamentals Analyst', 'Bull, Bear, Risky, Safe, Neutral'],
+          ['`investment_debate_state`', 'Bull, Bear: a turn each', 'each other, Research Manager'],
+          ['`investment_plan`', 'Research Manager', 'Trader, Risk Judge'],
+          ['`trader_investment_plan`', 'Trader', 'Risky, Safe, Neutral'],
+          ['`risk_debate_state`', 'Risky, Safe, Neutral: a turn each', 'each other, Risk Judge'],
+          ['`final_trade_decision`', 'Risk Judge', 'the caller: reduced to BUY, SELL or HOLD'],
+      ] } }],
+    ],
+    source: 'The fields of AgentState, agents/utils/agent_states.py, release v0.1.0; who writes and reads each one, from the code of each agent',
+  },
   {
     id: 'communication',
     chapter: 'State',
@@ -547,12 +641,12 @@ export const STOPS = [
     cols: [
       [
         { h: 'Choice' },
-        { p: 'Agents share information through structured reports kept in a shared state. Free-form dialogue is used only inside debates.' },
+        { p: 'Agents share information through [structured reports](card:ta-report) kept in a [shared state](term:shared-state). **Free-form dialogue is used only inside debates.**' },
       ],
       [
         { h: 'Reason' },
         { ul: [
-          'In a long chat history, earlier details are forgotten or distorted (the "telephone effect").',
+          'In a long chat history, earlier details are forgotten or distorted (the "[telephone effect](term:telephone-effect)").',
           'Each agent reads only the reports it needs.',
         ] },
       ],
@@ -562,34 +656,6 @@ export const STOPS = [
       ],
     ],
     source: `${PAPER}, Section 4`,
-  },
-  {
-    id: 'state',
-    chapter: 'State',
-    title: 'Shared state',
-    layout: 'bottom',
-    grid: '1fr 1.5fr',
-    cols: [
-      [{ ul: [
-        'Each agent returns only the fields it changes. LangGraph merges them into the state.',
-        'A later agent reads the fields it needs, not the chat history of earlier agents.',
-      ] }],
-      [{ code: code(
-        'class AgentState(MessagesState):',
-        '    company_of_interest: str',
-        '    trade_date: str',
-        '    market_report: str                           # Market Analyst',
-        '    sentiment_report: str                        # Social Analyst',
-        '    news_report: str                             # News Analyst',
-        '    fundamentals_report: str                     # Fundamentals Analyst',
-        '    investment_debate_state: InvestDebateState   # Bull and Bear',
-        '    investment_plan: str                         # Research Manager',
-        '    trader_investment_plan: str                  # Trader',
-        '    risk_debate_state: RiskDebateState           # Risky, Safe, Neutral',
-        '    final_trade_decision: str                    # Risk Judge',
-      ) }],
-    ],
-    source: 'Simplified from agents/utils/agent_states.py, release v0.1.0',
   },
   {
     id: 'memory',
@@ -630,12 +696,13 @@ export const STOPS = [
         'The backtest covers three months, with results reported for three stocks.',
         'A Sharpe ratio of 8.21 is far above the usual range. The authors note this themselves.',
         'Each prediction takes 11 LLM calls and more than 20 tool calls, which is why the backtest is short.',
+        'The backtest setup is not stated: at what price a decision is executed, how much is traded, and whether [costs](term:transaction-cost) are charged. In the released code the output is one word (BUY, SELL or HOLD), and the tools return the close and the news of the trading day itself.',
         'The baselines are rule-based strategies, not other LLM agents.',
-        'There is no ablation, so the contribution of each role and of the debate is not measured.',
+        'There is no [ablation](term:ablation), so the contribution of each role and of the debate is not measured.',
         'The charts and Table 1 differ by a few points: on AAPL the chart ends near +29%, the table gives 26.62%.',
       ] }],
     ],
-    source: `${PAPER}, Sections 5–6`,
+    source: `${PAPER}, Sections 4–6; code release v0.1.0`,
   },
 ];
 
@@ -647,13 +714,15 @@ export const OPEN = {
     market: 'market', social: 'social', news: 'news', fundamentals: 'fundamentals',
     researchers: 'researchers', bull: 'bull', bear: 'debate-loop', discussion: 'debate-loop',
     trader: 'trader', risk: 'risk', aggressive: 'risk-loop', neutral: 'risk-loop', conservative: 'risk-loop',
-    manager: 'judge', 'deep-thinking': 'manager', execution: 'communication', overview: 'architecture',
+    manager: 'judge', 'deep-thinking': 'card:ta-models', execution: 'term:execution', overview: 'architecture',
   },
   analyst: {
     market: 'market', social: 'social', news: 'news', fundamentals: 'fundamentals',
     'market-summary': 'market', 'social-summary': 'social', 'news-summary': 'news', 'fundamentals-summary': 'fundamentals',
   },
   researcher: { bull: 'bull', 'bull-summary': 'bull', bear: 'debate-loop', 'bear-summary': 'debate-loop', debate: 'debate-loop' },
-  trader: { trader: 'trader', summary: 'trader', decision: 'trader-code' },
-  risk: { team: 'risk', risky: 'risk-loop', neutral: 'risk-loop', safe: 'risk-loop', report: 'judge', manager: 'judge', 'manager-summary': 'judge' },
+  // Figure 4: the Trader opens what it is given, its two boxes what it writes (the card ta-trader)
+  trader: { trader: 'card:ta-trader', summary: 'card:ta-trader#2', decision: 'card:ta-trader#2' },
+  // Figure 5: each unit opens what it wrote in the paper's example (the card ta-risk)
+  risk: { team: 'risk', risky: 'card:ta-risk', safe: 'card:ta-risk#2', neutral: 'card:ta-risk#3', report: 'card:ta-risk#4', manager: 'judge', 'manager-summary': 'card:ta-risk#5' },
 };

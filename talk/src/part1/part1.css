@@ -334,3 +334,32 @@
   border-radius: 2px;
   background: #fff;
 }
+
+/* the fields of the state, as a table that fills over three stops: who writes each row, who reads it */
+.p1-panel table.fields {
+  font-size: 14px;
+  table-layout: fixed; /* the columns keep their place while the cells fill */
+}
+
+.p1-panel table.fields th:nth-child(1) {
+  width: 33%;
+}
+
+.p1-panel table.fields th:nth-child(2) {
+  width: 31%;
+}
+
+.p1-panel table.fields th,
+.p1-panel table.fields td {
+  padding: 4px 0 4px 18px;
+}
+
+.p1-panel table.fields th:first-child,
+.p1-panel table.fields td:first-child {
+  padding-left: 0;
+  white-space: nowrap;
+}
+
+.p1-panel table.fields td:empty::after {
+  content: '\00a0';
+}

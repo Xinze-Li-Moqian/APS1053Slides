@@ -1,0 +1,262 @@
+{
+ "view": [
+  1250,
+  548
+ ],
+ "nodes": {
+  "start": [
+   70,
+   4,
+   80,
+   28
+  ],
+  "a0": [
+   20,
+   50,
+   180,
+   40
+  ],
+  "t0": [
+   250,
+   50,
+   168,
+   40
+  ],
+  "c0": [
+   20,
+   112,
+   180,
+   36
+  ],
+  "a1": [
+   20,
+   170,
+   180,
+   40
+  ],
+  "t1": [
+   250,
+   170,
+   168,
+   40
+  ],
+  "c1": [
+   20,
+   232,
+   180,
+   36
+  ],
+  "a2": [
+   20,
+   290,
+   180,
+   40
+  ],
+  "t2": [
+   250,
+   290,
+   168,
+   40
+  ],
+  "c2": [
+   20,
+   352,
+   180,
+   36
+  ],
+  "a3": [
+   20,
+   410,
+   180,
+   40
+  ],
+  "t3": [
+   250,
+   410,
+   168,
+   40
+  ],
+  "c3": [
+   20,
+   472,
+   180,
+   36
+  ],
+  "bull": [
+   470,
+   140,
+   160,
+   44
+  ],
+  "bear": [
+   470,
+   300,
+   160,
+   44
+  ],
+  "rm": [
+   690,
+   215,
+   170,
+   54
+  ],
+  "trader": [
+   695,
+   400,
+   160,
+   44
+  ],
+  "risky": [
+   895,
+   400,
+   140,
+   44
+  ],
+  "safe": [
+   1095,
+   400,
+   140,
+   44
+  ],
+  "neutral": [
+   995,
+   270,
+   140,
+   44
+  ],
+  "judge": [
+   990,
+   135,
+   150,
+   54
+  ],
+  "end": [
+   1025,
+   40,
+   80,
+   28
+  ]
+ },
+ "edges": {
+  "start>a0": {
+   "path": "M110 32 L110 50",
+   "conditional": false
+  },
+  "a0>t0": {
+   "path": "M200 63 L250 63",
+   "conditional": true
+  },
+  "t0>a0": {
+   "path": "M250 78 L200 78",
+   "conditional": false
+  },
+  "a0>c0": {
+   "path": "M110 90 L110 112",
+   "conditional": true
+  },
+  "c0>a1": {
+   "path": "M110 148 L110 170",
+   "conditional": false
+  },
+  "a1>t1": {
+   "path": "M200 183 L250 183",
+   "conditional": true
+  },
+  "t1>a1": {
+   "path": "M250 198 L200 198",
+   "conditional": false
+  },
+  "a1>c1": {
+   "path": "M110 210 L110 232",
+   "conditional": true
+  },
+  "c1>a2": {
+   "path": "M110 268 L110 290",
+   "conditional": false
+  },
+  "a2>t2": {
+   "path": "M200 303 L250 303",
+   "conditional": true
+  },
+  "t2>a2": {
+   "path": "M250 318 L200 318",
+   "conditional": false
+  },
+  "a2>c2": {
+   "path": "M110 330 L110 352",
+   "conditional": true
+  },
+  "c2>a3": {
+   "path": "M110 388 L110 410",
+   "conditional": false
+  },
+  "a3>t3": {
+   "path": "M200 423 L250 423",
+   "conditional": true
+  },
+  "t3>a3": {
+   "path": "M250 438 L200 438",
+   "conditional": false
+  },
+  "a3>c3": {
+   "path": "M110 450 L110 472",
+   "conditional": true
+  },
+  "c3>bull": {
+   "path": "M200 492 L440 492 L440 162 L470 162",
+   "conditional": false
+  },
+  "bull>bear": {
+   "path": "M520 184 L520 300",
+   "conditional": true
+  },
+  "bear>bull": {
+   "path": "M580 300 L580 184",
+   "conditional": true
+  },
+  "bull>rm": {
+   "path": "M630 162 C660 162 660 236 690 236",
+   "conditional": true
+  },
+  "bear>rm": {
+   "path": "M630 322 C660 322 660 250 690 250",
+   "conditional": true
+  },
+  "rm>trader": {
+   "path": "M775 269 L775 400",
+   "conditional": false
+  },
+  "trader>risky": {
+   "path": "M855 422 L895 422",
+   "conditional": false
+  },
+  "risky>safe": {
+   "path": "M1035 422 L1095 422",
+   "conditional": true
+  },
+  "safe>neutral": {
+   "path": "M1145 400 L1105 314",
+   "conditional": true
+  },
+  "neutral>risky": {
+   "path": "M1025 314 L985 400",
+   "conditional": true
+  },
+  "neutral>judge": {
+   "path": "M1065 270 L1065 189",
+   "conditional": true
+  },
+  "risky>judge": {
+   "path": "M910 400 L910 162 L990 162",
+   "conditional": true
+  },
+  "safe>judge": {
+   "path": "M1225 400 L1225 162 L1140 162",
+   "conditional": true
+  },
+  "judge>end": {
+   "path": "M1065 135 L1065 68",
+   "conditional": false
+  }
+ }
+}
