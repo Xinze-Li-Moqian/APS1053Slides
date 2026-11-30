@@ -2,7 +2,7 @@
 // pointed at, so that it stays out of the slides. A fork sets its own with VITE_HOME_URL and VITE_REPO_URL.
 
 const HOME = import.meta.env.VITE_HOME_URL ?? 'https://lixinze.xyz';
-const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-Li-Moqian/APS1053Talks';
+const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-Li-Moqian/APS1053Slides';
 
 export function Corner() {
   return (
