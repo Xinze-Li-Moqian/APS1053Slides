@@ -64,6 +64,7 @@ export const STOPS = [
     chapter: 'Overview',
     title: 'Architecture',
     layout: 'bottom',
+    mark: ['overview'],
     blocks: [
         { p: 'Five stages: analysts gather information, researchers debate, the trader proposes a trade, the risk team reviews it, and the manager approves it.' },
         { p: 'The figure above is Figure 1 of the paper: the same pipeline as the code builds it. Each box is one agent, and every box can be clicked.' },
