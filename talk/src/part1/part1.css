@@ -261,15 +261,35 @@
   text-align: right;
 }
 
-/* a figure from the paper: on white, as it was drawn; a click enlarges it */
+/* several tables side by side: close, on one line each, the last row (the method itself) bright */
+.p1-panel table.compact {
+  font-size: 14px;
+}
+
+.p1-panel table.compact th,
+.p1-panel table.compact td {
+  padding: 5px 0 5px 10px;
+  white-space: nowrap;
+}
+
+.p1-panel table.compact th:first-child,
+.p1-panel table.compact td:first-child {
+  padding-left: 0;
+}
+
+.p1-panel table.compact tr:last-child td {
+  color: #f5f5f7;
+  font-weight: 700;
+}
+
+/* a figure from the paper, recoloured for the dark ground like the others; a click enlarges it */
 .p1-figure {
   display: block;
   width: 100%;
   height: auto;
   margin: 0 0 12px;
-  padding: 8px;
+  border: 1px solid #23232b;
   border-radius: 2px;
-  background: #fff;
   cursor: zoom-in;
 }
 

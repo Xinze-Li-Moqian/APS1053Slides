@@ -3,7 +3,8 @@ import analyst from '../figures/dark/tradingagents-fig2-analyst.svg';
 import researcher from '../figures/dark/tradingagents-fig3-researcher.svg';
 import trader from '../figures/dark/tradingagents-fig4-trader.svg';
 import risk from '../figures/dark/tradingagents-fig5-risk.svg';
-import fig6 from '../figures/tradingagents-fig6-aapl-transactions.png';
+import aaplTrades from '../figures/dark/tradingagents-fig6-aapl-trades.svg';
+import aaplReturns from '../figures/dark/tradingagents-fig7-aapl-returns.svg';
 
 // Part 1 of Talk 1: TradingAgents, as a walk through the figures of the paper (pages/FigureWalk.jsx).
 //
@@ -71,9 +72,97 @@ export const STOPS = [
       ],
     source: `Figure 1 of ${PAPER}`,
   },
+  // ---------- Results ----------
+  {
+    id: 'experiments',
+    chapter: 'Results',
+    title: 'Results: against the baselines',
+    layout: 'bottom',
+    grid: '0.9fr 1fr 1fr 1fr',
+    cols: [
+      [
+        { p: 'A backtest from January 1 to March 29, 2024: a decision every trading day. Five baselines: buy and hold, and four rules on prices.' },
+        { ul: [
+          'Return and Sharpe ratio: TradingAgents first on all three stocks.',
+          'Drawdown: not first. A rule that rarely trades loses less.',
+          'No baseline reads news or uses a language model.',
+        ] },
+      ],
+      [{ h: 'AAPL' }, { table: { numeric: true, className: 'compact', head: ['', 'Return', 'Sharpe', 'Drawdown'], rows: [
+        ['Buy and hold', '−5.23%', '−1.29', '11.90%'],
+        ['MACD', '−1.49%', '−0.81', '4.53%'],
+        ['KDJ+RSI', '2.05%', '1.64', '1.09%'],
+        ['ZMR', '0.57%', '0.17', '0.86%'],
+        ['SMA', '−3.20%', '−1.72', '3.67%'],
+        ['TradingAgents', '26.62%', '8.21', '0.91%'],
+      ] } }],
+      [{ h: 'GOOGL' }, { table: { numeric: true, className: 'compact', head: ['', 'Return', 'Sharpe', 'Drawdown'], rows: [
+        ['Buy and hold', '7.78%', '1.35', '13.04%'],
+        ['MACD', '6.20%', '2.31', '1.22%'],
+        ['KDJ+RSI', '0.40%', '0.02', '1.58%'],
+        ['ZMR', '−0.58%', '2.12', '2.34%'],
+        ['SMA', '6.23%', '2.12', '2.34%'],
+        ['TradingAgents', '24.36%', '6.39', '1.69%'],
+      ] } }],
+      [{ h: 'AMZN' }, { table: { numeric: true, className: 'compact', head: ['', 'Return', 'Sharpe', 'Drawdown'], rows: [
+        ['Buy and hold', '17.10%', '3.53', '3.80%'],
+        ['MACD', '–', '–', '–'],
+        ['KDJ+RSI', '−0.77%', '−2.25', '1.08%'],
+        ['ZMR', '−0.77%', '−2.45', '0.82%'],
+        ['SMA', '11.01%', '2.22', '3.97%'],
+        ['TradingAgents', '23.21%', '5.60', '2.11%'],
+      ] } }],
+    ],
+    source: `Table 1 of ${PAPER}: cumulative return, Sharpe ratio, maximum drawdown (no MACD result is given for AMZN)`,
+  },
+  {
+    id: 'returns',
+    chapter: 'Results',
+    title: 'Cumulative returns',
+    layout: 'side',
+    mark: ['manager', 'execution'],
+    blocks: [
+      { p: 'On AAPL the stock fell over the quarter while TradingAgents rose almost steadily. The rules stay near 1: they hardly trade.' },
+      { fig: aaplReturns, ratio: '864 / 576', alt: 'Cumulative returns on AAPL, January to March 2024: TradingAgents rises to about 1.29, buy and hold ends below 1, the four rules stay near 1' },
+      { p: 'The same chart for [GOOGL](card:ta-returns) and [AMZN](card:ta-returns#2).' },
+    ],
+    source: `Figure 7 of ${PAPER}`,
+  },
+  {
+    id: 'aapl',
+    chapter: 'Results',
+    title: 'Trades on AAPL',
+    layout: 'side',
+    mark: ['manager', 'execution'],
+    blocks: [
+      { p: 'Green arrows are buys, red arrows sells: a signal on most days. The top panel is the cash and value of the account.' },
+      { fig: aaplTrades, ratio: '1363.68 / 694.8', alt: 'Backtest chart for AAPL with price candles, volume, and buy and sell markers' },
+    ],
+    source: `Figure 6 of ${PAPER}`,
+  },
+  {
+    id: 'limitations',
+    chapter: 'Results',
+    title: 'Limitations',
+    layout: 'bottom',
+    grid: '1fr',
+    cols: [
+      [{ ul: [
+        'The backtest covers three months, with results reported for three stocks.',
+        'A Sharpe ratio of 8.21 is far above the usual range. The authors note this themselves.',
+        'Each prediction takes 11 LLM calls and more than 20 tool calls, which is why the backtest is short.',
+        'The baselines are rule-based strategies, not other LLM agents.',
+        'There is no ablation, so the contribution of each role and of the debate is not measured.',
+        'The charts and Table 1 differ by a few points: on AAPL the chart ends near +29%, the table gives 26.62%.',
+      ] }],
+    ],
+    source: `${PAPER}, Sections 5–6`,
+  },
+
+  // ---------- Code ----------
   {
     id: 'code',
-    chapter: 'Overview',
+    chapter: 'Code',
     title: 'Source code',
     layout: 'bottom',
     grid: '1fr 1.25fr',
@@ -546,66 +635,6 @@ export const STOPS = [
     source: 'Simplified from graph/reflection.py and agents/utils/memory.py, release v0.1.0',
   },
 
-  // ---------- Results ----------
-  {
-    id: 'experiments',
-    chapter: 'Results',
-    title: 'Experiments',
-    layout: 'bottom',
-    grid: '1fr 1.6fr',
-    cols: [
-      [
-        { h: 'Setup' },
-        { ul: [
-          'Backtest from January 1 to March 29, 2024.',
-          'Baselines: buy and hold, and four rule-based strategies (MACD, KDJ+RSI, ZMR, SMA).',
-        ] },
-      ],
-      [
-        { h: 'Results' },
-        { table: {
-          numeric: true,
-          head: ['', 'AAPL', 'GOOGL', 'AMZN'],
-          rows: [
-            ['Buy and hold: cumulative return', '−5.23%', '7.78%', '17.1%'],
-            ['TradingAgents: cumulative return', '26.62%', '24.36%', '23.21%'],
-            ['TradingAgents: Sharpe ratio', '8.21', '6.39', '5.60'],
-            ['TradingAgents: maximum drawdown', '0.91%', '1.69%', '2.11%'],
-          ],
-        } },
-      ],
-    ],
-    source: `${PAPER}, Sections 5–6`,
-  },
-  {
-    id: 'aapl',
-    chapter: 'Results',
-    title: 'Trades on AAPL',
-    layout: 'side',
-    mark: ['manager', 'execution'],
-    blocks: [
-      { p: 'Green and red arrows mark long and short positions during the backtest.' },
-      { fig: fig6, ratio: '2400 / 1223', alt: 'Backtest chart for AAPL with price candles, volume, and buy and sell markers' },
-    ],
-    source: `Figure 6 of ${PAPER}`,
-  },
-  {
-    id: 'limitations',
-    chapter: 'Results',
-    title: 'Limitations',
-    layout: 'bottom',
-    grid: '1fr',
-    cols: [
-      [{ ul: [
-        'The backtest covers three months, with results reported for three stocks.',
-        'A Sharpe ratio of 8.21 is far above the usual range. The authors note this themselves.',
-        'Each prediction takes 11 LLM calls and more than 20 tool calls, which is why the backtest is short.',
-        'The baselines are rule-based strategies, not other LLM agents.',
-        'There is no ablation, so the contribution of each role and of the debate is not measured.',
-      ] }],
-    ],
-    source: `${PAPER}, Sections 5–6`,
-  },
 ];
 
 export const CHAPTERS = [...new Set(STOPS.map((s) => s.chapter))];
