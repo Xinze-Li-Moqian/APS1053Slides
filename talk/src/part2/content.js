@@ -68,9 +68,67 @@ export const STOPS = [
     ],
     source: `Figure 1 of ${PAPER}`,
   },
+  // ---------- Results ----------
+  {
+    id: 'results',
+    chapter: 'Results',
+    title: 'Results: Sharpe ratio against 12 models',
+    layout: 'bottom',
+    grid: '0.85fr 2fr',
+    cols: [
+      [
+        { p: 'A backtest from June 1 to August 31, 2024, on six tickers. The other models get the same inputs: three small, four large, three reasoning models.' },
+        { ul: [
+          'Against Qwen-4B, a model the size of its backbone (Qwen3-4B): from below zero on five tickers to above zero on all six.',
+          'Against the best other model on each ticker: ahead on NVDA and AAPL (by 0.02), behind on the other four.',
+          'SFT alone or RL alone each fail on some ticker; together they are steadier.',
+        ] },
+      ],
+      [
+        { table: { numeric: true, className: 'compact', head: ['Sharpe ratio', 'NVDA', 'AAPL', 'MSFT', 'AMZN', 'META', 'SPY'], rows: [
+          ['Qwen-4B', '−1.62', '−0.92', '−1.28', '−1.13', '0.14', '−3.37'],
+          ['SFT only', '2.72', '−1.27', '−0.64', '0.36', '0.54', '0.86'],
+          ['RL only', '1.25', '1.14', '−0.81', '−0.29', '−0.36', '1.00'],
+          ['Best of the other 9', '0.85', '1.78', '1.29', '2.12', '1.59', '1.87'],
+          ['   which one', 'GPT-4.1', 'LLaMA-3.3', 'Qwen3-32B', 'Qwen3-32B', 'GPT-4.1', 'Qwen3-32B'],
+          ['Trading-R1', '2.72', '1.80', '0.87', '1.72', '0.86', '1.60'],
+        ] } },
+        { p: 'Every number, for all 13 models: [the full tables](card:r1-results).' },
+      ],
+    ],
+    source: `Tables 1 and 2 of ${PAPER}`,
+  },
+  {
+    id: 'results-rank',
+    chapter: 'Results',
+    title: 'Results: where Trading-R1 ranks',
+    layout: 'bottom',
+    grid: '0.85fr 2fr',
+    cols: [
+      [
+        { ul: [
+          'Return: first or second on every ticker.',
+          'Hit rate: near the top, except on META.',
+          'Drawdown: in the middle or near the bottom. It does not take less risk than the others.',
+        ] },
+      ],
+      [
+        { table: { numeric: true, className: 'compact', head: ['Rank of Trading-R1 among 13', 'NVDA', 'AAPL', 'MSFT', 'AMZN', 'META', 'SPY'], rows: [
+          ['Return', '1', '2', '1', '2', '2', '1'],
+          ['Sharpe ratio', '1', '1', '3', '2', '4', '2'],
+          ['Hit rate', '2', '1', '3', '3', '9', '4'],
+          ['Max drawdown (1 = smallest)', '11', '7', '7', '5', '10', '9'],
+        ] } },
+        { p: 'The ranks count Trading-R1 and its two ablations among the 13. [The full tables](card:r1-results).' },
+      ],
+    ],
+    source: `Tables 1 and 2 of ${PAPER}; ranks are ours`,
+  },
+
+  // ---------- Data ----------
   {
     id: 'data',
-    chapter: 'Overview',
+    chapter: 'Data',
     title: 'Data and labels',
     layout: 'side',
     mark: ['teacher'],
@@ -82,7 +140,6 @@ export const STOPS = [
         'Tauric-TR1-DB: about 100,000 samples, 14 tickers, January 2024 to May 2025.',
         'Each sample combines market data, fundamentals, news, sentiment, and macro indicators.',
       ] },
-      { flag: 'We could not find a public release of this dataset.' },
       { h: 'Labels' },
       { ul: [
         'Five actions: strong sell, sell, hold, buy, strong buy.',
@@ -284,6 +341,27 @@ export const STOPS = [
       { p: 'After the three stages, a last supervised step, Mixture SFT, enhances the structure of the thesis and the format of the claims. Its result is Trading-R1.' },
     ],
     source: `Figure 1 of ${PAPER}`,
+  },
+
+  // ---------- Limitations ----------
+  {
+    id: 'limitations',
+    chapter: 'Limitations',
+    title: 'Limitations',
+    layout: 'bottom',
+    grid: '1fr',
+    cols: [
+      [{ ul: [
+        'The test window is inside the training period: the data runs from January 2024 to May 2025, and June to August 2024 is cut out of it. The model trained on the nine months after the test.',
+        'Three months, six large tickers, one backtest each: no spread over runs is reported.',
+        'Every baseline is a language model: there is no buy-and-hold, so how much of the return is the market itself is not shown.',
+        'Qwen3, the backbone and the strongest baseline, was released in 2025: its pretraining may include the test months.',
+        'Text and tables disagree: on NVDA the text and the heatmap give a Sharpe of 1.88, the table 2.72 (the same as SFT only); the text calls 64.0% on SPY a leading hit rate (Qwen3-32B: 70.4%); and GOOGL, named in the evaluation, is in no table.',
+        'The training data (Tauric-TR1-DB) is not public, so the results cannot be reproduced.',
+        'The authors: training on large-cap AI stocks in the 2024–2025 rally gives a long bias; they recommend the model as a research tool, not for high-stakes trading.',
+      ] }],
+    ],
+    source: `${PAPER}, Sections 3–5 and Industrial Applications and Future Work`,
   },
 ];
 

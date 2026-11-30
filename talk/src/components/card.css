@@ -378,6 +378,27 @@
   color: #ededed;
 }
 
+/* a table of results: many rows, close; the kind of each model in grey; the last row (the method itself) bright */
+.card-page table.results {
+  font-size: 15px;
+}
+
+.card-page table.results th,
+.card-page table.results td {
+  padding: 6px 18px 6px 0;
+}
+
+.card-page table.results th:nth-child(2),
+.card-page table.results td:nth-child(2) {
+  text-align: left;
+  color: #8e8e93;
+}
+
+.card-page table.results tr:last-child td {
+  color: #f5f5f7;
+  font-weight: 700;
+}
+
 /* a citation, linked to arXiv: quiet until pointed at (it is used in panels too) */
 .cite {
   color: inherit;

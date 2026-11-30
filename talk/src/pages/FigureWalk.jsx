@@ -63,12 +63,14 @@ function fit(area, aspect, middle = false) {
  * One figure, with its modules as buttons. `marks` are lit and the rest is dimmed;
  * `open` (region id -> stop id) are the modules a click goes somewhere from.
  */
-function Figure({ fig, box, marks, open, onOpen }) {
+function Figure({ fig, box, marks, open, onOpen, picked }) {
   const { size, regions, paths = {}, arrows = [] } = REGIONS[fig.name];
   const [W, H] = size;
   const pad = Math.max(W, H) * 0.004;
-  const lit = marks.filter(([id]) => regions[id]);
-  const litPaths = marks.filter(([id]) => paths[id]); // lines of the figure lit along their length
+  // the module clicked to get here is lit too, in the colour of the stop, if the stop does not light it already
+  const all = picked && regions[picked] && !marks.some(([id]) => id === picked) ? [...marks, [picked, marks[0]?.[1] ?? TONES.accent]] : marks;
+  const lit = all.filter(([id]) => regions[id]);
+  const litPaths = all.filter(([id]) => paths[id]); // lines of the figure lit along their length
   // an arrow of the figure is lit when it points into a lit module, in its colour, or when it touches two of
   // the lit modules, in the colour of the first: a box
   // when one of its ends is at it, a label (a small module, such as "If Correct") when it runs by it
@@ -148,7 +150,7 @@ function Figure({ fig, box, marks, open, onOpen }) {
           />
         ))}
         {spots.map((id) => (
-          <rect key={id} className="fw-spot" {...rect(id)} rx={pad * 2} onClick={() => onOpen(open[id])}>
+          <rect key={id} className="fw-spot" {...rect(id)} rx={pad * 2} onClick={() => onOpen(open[id], id)}>
             <title>{id}</title>
           </rect>
         ))}
@@ -176,8 +178,18 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
   const detail = stop.detail?.fig ? FIGURES[stop.detail.fig] : null;
   const formulas = stop.detail?.math ?? null;
 
-  const go = useCallback((n) => setIndex(Math.min(Math.max(n, 0), LAST)), [LAST]);
-  const open = useCallback((id) => id && INDEX_OF[id] !== undefined && setIndex(INDEX_OF[id]), [INDEX_OF]);
+  // the module last clicked, { fig, id, index }: lit on the stop the click went to, until the walk moves on
+  const [picked, setPicked] = useState(null);
+  const go = useCallback((n) => {
+    setPicked(null);
+    setIndex(Math.min(Math.max(n, 0), LAST));
+  }, [LAST]);
+  const openFrom = (fig) => (target, region) => {
+    if (!target || INDEX_OF[target] === undefined) return;
+    setPicked({ fig, id: region, index: INDEX_OF[target] });
+    setIndex(INDEX_OF[target]);
+  };
+  const pickedOn = (fig) => (picked && picked.index === index && picked.fig === fig ? picked.id : null);
 
   // Where the figures go: in the room the panel leaves, which is measured once it is laid out.
   useLayoutEffect(() => {
@@ -272,7 +284,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
       <CardProvider cards={CARDS} resetKey={index}>
       {boxes && (
         <>
-          <Figure fig={FIGURES[MAIN]} box={boxes.main} marks={marksOf(stop.mark, stop.tone)} open={OPEN[MAIN]} onOpen={open} />
+          <Figure fig={FIGURES[MAIN]} box={boxes.main} marks={marksOf(stop.mark, stop.tone)} open={OPEN[MAIN]} onOpen={openFrom(MAIN)} picked={pickedOn(MAIN)} />
           {detail && boxes.detail && (
             <Figure
               key={stop.detail.fig}
@@ -280,7 +292,8 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
               box={boxes.detail}
               marks={marksOf(stop.detail.mark, stop.detail.tone ?? stop.tone)}
               open={OPEN[stop.detail.fig]}
-              onOpen={open}
+              onOpen={openFrom(stop.detail.fig)}
+              picked={pickedOn(stop.detail.fig)}
             />
           )}
           {formulas && boxes.detail && (
