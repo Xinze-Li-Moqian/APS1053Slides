@@ -45,15 +45,9 @@
   outline: 2px solid currentColor;
 }
 
-.card-zoom > .site-home,
-.p1-zoom > .site-home {
-  position: absolute;
-  top: 8px;
-  left: 20px;
-}
-
 .site-back {
   display: inline-block;
+  margin-bottom: 20px;
   font-size: 16px;
   color: var(--muted);
   text-decoration: none;

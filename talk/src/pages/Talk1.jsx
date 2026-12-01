@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { HomeLink } from '../site/Links.jsx';
 
 const PARTS = [
   {
@@ -48,11 +47,8 @@ export function Talk1() {
 
   return (
     <main className="site">
-      <nav className="site-nav" aria-label="Site navigation">
-        <HomeLink />
-        <a className="site-back" href="#/">← Presentations</a>
-      </nav>
       <div className="site-inner">
+        <a className="site-back" href="#/">← Presentations</a>
         <p className="site-kicker">Presentation 1 · December 1, 2026 · Xinze Li</p>
         <h1>LLM Agents in Finance: Orchestration, Training, Evaluation</h1>
         <p className="site-lead">

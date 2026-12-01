@@ -4,7 +4,6 @@ import { CardProvider, useCard } from '../components/Card.jsx';
 import { TermSpot } from '../components/Term.jsx';
 import { TERMS } from '../terms/index.js';
 import { HEIGHT, Stage, WIDTH } from '../site/Stage.jsx';
-import { HomeLink } from '../site/Links.jsx';
 import REGIONS from '../figures/dark/regions.json';
 
 // A walk through the figures of a paper, as one page. The figures are the paper's own, on the dark ground
@@ -351,7 +350,6 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
       )}
 
       <div className="p1-bar">
-        <HomeLink />
         <a href={back.href}>{back.label}</a>
         <b>{title}</b>
         <nav>
@@ -399,7 +397,6 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
 
       {zoomed && (
         <div className="p1-zoom" onClick={() => setZoomed(null)}>
-          <HomeLink />
           <img src={zoomed.fig} alt={zoomed.alt} />
         </div>
       )}
