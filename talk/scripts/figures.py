@@ -147,7 +147,7 @@ def snap(estimate, size, found):
     return [round(v, 1) for v in box]
 
 
-GROUND = (0x0A / 255, 0x0A / 255, 0x0F / 255)
+GROUND = (0.0, 0.0, 0.0)  # the ground of the site: black
 G_H, G_L, G_S = colorsys.rgb_to_hls(*GROUND)
 K = (1 - 0.46 - G_L) / 0.5  # the light half meets the dark half at l = 0.5
 
@@ -157,10 +157,19 @@ K = (1 - 0.46 - G_L) / 0.5  # the light half meets the dark half at l = 0.5
 KEEP_STRONG = {'financeharness-fig6-model-size-and-score'}
 
 
+def unblue(r, g, b):
+    """The site has no blue and no pink: cyan, blue, violet and magenta turn to the grey of the same lightness, so
+    that the lines and frames of a figure are white or grey on black. Red, yellow and green are kept."""
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if 0.42 < h < 0.95:
+        s = 0.0
+    return colorsys.hls_to_rgb(h, l, s)
+
+
 def dark(r, g, b, keep_strong=False):
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     if keep_strong and l > 0.5 and s > 0.35 and l < 0.78:
-        return r, g, b
+        return unblue(r, g, b)
     if l > 0.5:
         l2 = G_L + (1 - l) * K
         if (l > 0.96 and s < 0.2) or l > 0.99:  # the white or off-white of the page: the ground itself
@@ -173,7 +182,7 @@ def dark(r, g, b, keep_strong=False):
                 h, s = 0.14, min(s, 0.62)
     else:
         l2 = 1 - l * 0.92
-    return colorsys.hls_to_rgb(h, min(max(l2, 0.0), 1.0), s)
+    return unblue(*colorsys.hls_to_rgb(h, min(max(l2, 0.0), 1.0), s))
 
 
 RGB = re.compile(r'rgb\(\s*([\d.]+)%\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)')
@@ -303,7 +312,7 @@ def numbered(svg_text, found, lines=()):
 # with the two links between them drawn in the line colour of the figures. The links cross once; the one on
 # top leaves a gap in the ground colour round it, so that the crossing reads as one line passing over another.
 JOINED = 'trading-r1-fig2-distillation'
-LINE = 'rgb(75.83%, 95.67%, 94.59%)'
+LINE = 'rgb(85.75%, 85.75%, 85.75%)'  # unblue() of the line colour of the figures
 MARGIN = 14  # room on the left for the link that goes round to the recommendation
 GAP = 40  # between the two figures, for the links
 
@@ -377,8 +386,13 @@ def join(a_name, b_name, regions):
 # follows the search (the pools, the ridge combination, the portfolio tests). Its modules and arrows are known
 # exactly, so they go to regions.json as they are, with no finding.
 FRAMEWORK = 'hypotheses-framework'
-INK, SUB = '#ededed', '#a3abab'
-FILL = {'dark': '#101118', 'navy': '#13203d', 'olive': '#3a3313', 'green': '#173a1a', 'teal': '#0f3330'}
+# The page shows a figure as an <img>, which does not see the fonts of the page: the faces go into the SVG itself.
+FONT_FACES = '<style>' + ''.join(
+    f'@font-face{{font-family:"Manuscript CM";font-weight:{w};src:url(data:font/woff;base64,'
+    + __import__('base64').b64encode((HERE.parent / 'src' / 'fonts' / f).read_bytes()).decode() + ')}'
+    for f, w in (('sfrm1095.woff', 400), ('sfbx1095.woff', 700))) + '</style>'
+INK, SUB = '#e8e1dd', '#a3a3a3'
+FILL = {'dark': '#111111', 'navy': '#1f1f1f', 'olive': '#3a3313', 'green': '#173a1a', 'teal': '#2a2a2a'}  # navy and teal: wine and mauve
 F_BOXES = {
     # id: (x0, y0, x1, y1, title, sub, fill)
     'trace': (30, 55, 190, 125, 'Experiment trace', 'append-only: candidates, metrics, notes', 'navy'),
@@ -419,8 +433,8 @@ F_ARROWS = [
 
 def framework():
     W, H = 1000, 470
-    font = 'font-family="Helvetica, Arial, sans-serif"'
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">']
+    font = 'font-family="Manuscript CM, Times New Roman, serif"'
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">', FONT_FACES]
     for x0, y0, x1, y1, label in F_GROUPS.values():
         out.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="10" fill="none" stroke="{LINE}" stroke-opacity="0.55" stroke-dasharray="4 3"/>')
         if label:  # over the top left corner, or (for the lower group, which a link comes into on the left) the right

@@ -1,20 +1,60 @@
+/* The face of the paper reader of Free Boundary Min-Max (lixinze.xyz/papers/free-boundary-min-max): CM-Super at
+   10.95pt, the Computer Modern of LaTeX. White on black, with crimson for what is lit or marked. */
+@font-face {
+  font-family: "Manuscript CM";
+  src: url("../fonts/sfrm1095.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manuscript CM";
+  src: url("../fonts/sfti1095.woff") format("woff");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manuscript CM";
+  src: url("../fonts/sfbx1095.woff") format("woff");
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manuscript CM";
+  src: url("../fonts/sfbi1095.woff") format("woff");
+  font-weight: 600 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manuscript CM Caps";
+  src: url("../fonts/sfcc1095.woff") format("woff");
+  font-display: swap;
+}
+
 :root {
-  /* One dark palette for the whole site; Part 1's drawing and panels use the same values. */
-  --paper: #0a0a0f;
-  --panel: #0c0c12;
-  --ink: #ededed;
-  --strong: #f5f5f7;
-  --body: #dcdce2;
-  --muted: #8e8e93;
-  --line: #34343a;
-  --line-strong: #686873;
-  --accent: #79b8db;
-  --accent-soft: #223844;
-  --warm: #ffa657;
-  --warm-soft: #3a2a1c;
-  --code-bg: #1e1e1e;
-  --sans: Helvetica, 'Helvetica Neue', Arial, sans-serif;
+  /* One dark palette for the whole site; Part 1's drawing and panels use the same values. Text is white; the one colour is crimson. No blue, no pink. */
+  color-scheme: dark;
+  --paper: #000000;
+  --panel: #0e0e0e;
+  --ink: #f2f2f2;
+  --strong: #fafafa;
+  --body: #ececec;
+  --muted: #a3a3a3;
+  --line: #333333;
+  --line-strong: #666666;
+  --crimson: #a51c30; /* Harvard crimson: fills, the tab that is on, the dot of the page */
+  --accent: #c8323f; /* the same red a little lighter, for thin lines, labels and markers on black */
+  --accent-soft: #3a1016;
+  --warm: #d99a5b;
+  --warm-soft: #3a221b;
+  --code-bg: #141414;
+  --sans: "Manuscript CM", "Times New Roman", serif;
+  --caps: "Manuscript CM Caps", var(--sans);
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+::selection {
+  background: #a51c30;
+  color: #fff;
 }
 
 * {
@@ -125,12 +165,13 @@ body {
 }
 
 .slide a {
-  color: var(--accent);
+  color: inherit;
+  text-decoration-color: var(--accent);
 }
 
 /* Our own remark on something a paper states, shown in red. */
 .slide .flag {
-  color: #ff7b72;
+  color: #e0434f;
   font-weight: 600;
 }
 
@@ -228,32 +269,32 @@ body {
 }
 
 .slide pre .tok-keyword {
-  color: #ff7b72;
+  color: #e0434f;
 }
 
 .slide pre .tok-def {
-  color: #d2a8ff;
+  color: #fafafa;
   font-weight: 600;
 }
 
 .slide pre .tok-call {
-  color: #d2a8ff;
+  color: #fafafa;
 }
 
 .slide pre .tok-string {
-  color: #a5d6ff;
+  color: #d9ad89;
 }
 
 .slide pre .tok-field {
-  color: #ffa657;
+  color: #d99a5b;
 }
 
 .slide pre .tok-number {
-  color: #79c0ff;
+  color: #e9cf9b;
 }
 
 .slide pre .tok-comment {
-  color: #8b949e;
+  color: #8a8a8a;
 }
 
 .slide .katex-display {

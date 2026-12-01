@@ -10,17 +10,24 @@ The JSON holds where every node and edge is drawn (the box of a node, the path o
 that the card can put a spot on each one that explains it.
 """
 
+import base64
 import json
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / 'src' / 'figures' / 'dark'
 W, H = 1250, 548
 
-GROUND, TEXT, DIM_TEXT, EDGE, LIT = '#0a0a0f', '#ededed', '#8e8e93', '#8e8e98', '#79b8db'
+# The palette of the site (src/deck/deck.css): white and grey on black, crimson where lit; no blue, no pink.
+GROUND, TEXT, DIM_TEXT, EDGE, LIT = '#000000', '#f2f2f2', '#a3a3a3', '#999999', '#c6ff00'
 COLOUR = {
-    'analyst': '#e3c341', 'tool': '#8e8e98', 'clear': '#686873', 'bull': '#3fb950', 'bear': '#f85149',
-    'judge': '#d2a8ff', 'trader': '#a371f7', 'risk': '#58a6ff', 'end': '#ededed',
+    'analyst': '#e9cf9b', 'tool': '#8a8a8a', 'clear': '#666666', 'bull': '#80dca9', 'bear': '#e0434f',
+    'judge': '#f2f2f2', 'trader': '#d99a5b', 'risk': '#bfbfbf', 'end': '#f2f2f2',
 }
+# The page shows the drawing as an <img>, which does not see the fonts of the page: the faces go into the SVG itself.
+FONT_FACES = '<style>' + ''.join(
+    f'@font-face{{font-family:"Manuscript CM";font-weight:{w};src:url(data:font/woff;base64,'
+    + base64.b64encode((OUT.parents[1] / 'fonts' / f).read_bytes()).decode() + ')}'
+    for f, w in (('sfrm1095.woff', 400), ('sfbx1095.woff', 700))) + '</style>'
 
 NODES = {}  # id: (x, y, w, h, kind, label, part)
 EDGES = []  # (path, conditional, part, label, label_xy, 'from>to')
@@ -83,7 +90,8 @@ def svg(lit):
     on = lambda part: lit is None or part in lit  # noqa: E731
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-        f'font-family="Helvetica, Arial, sans-serif">',
+        f'font-family="Manuscript CM, Times New Roman, serif">',
+        FONT_FACES,
         f'<rect width="{W}" height="{H}" fill="{GROUND}"/>',
         '<defs>',
     ]

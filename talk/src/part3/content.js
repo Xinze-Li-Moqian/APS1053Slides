@@ -283,7 +283,7 @@ export const STOPS = [
   {
     id: 'summary',
     chapter: 'Results',
-    title: 'Summary of the talk',
+    title: 'Summary of the presentation',
     layout: 'bottom',
     grid: '1fr 1fr 1fr',
     cols: [

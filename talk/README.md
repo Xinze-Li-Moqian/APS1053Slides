@@ -37,6 +37,6 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 ## Presenting
 
 - Next: Right / Down / Space / Enter. Back: Left / Up / Backspace. The keys carry on from the end of one part into the next.
-- Click a module of a figure to jump to what explains it, click a link with ↗ to open its card (arrow keys turn its pages, Escape closes it), point at a word with a dotted underline to read what it means (a click pins the window, Escape or a click elsewhere lets it go), click a tab to jump to a chapter, click a picture in the panel to enlarge it.
+- Click a module of a figure to jump to what explains it, click an underlined link to open its card (arrow keys turn its pages, Escape closes it), point at a word with a dotted underline to read what it means (a click pins the window, Escape or a click elsewhere lets it go), click a tab to jump to a chapter, click a picture in the panel to enlarge it.
 - `f` toggles fullscreen. Home / End jump to the first / last stop or slide.
 - There is no PDF form: the slide deck that had one (`?print`) is in `src/archive/deck/`.

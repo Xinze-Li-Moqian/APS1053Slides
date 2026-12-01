@@ -2,23 +2,22 @@
    behind it. The card covers the element that holds its <CardProvider>, which must be positioned. Its styles
    are its own: it reads the same wherever it opens. */
 
+/* a link to a card: underlined, its words faintly tinted with the yellow-green that lights a figure, which opens
+   the same cards */
 .card-link {
-  padding: 0 1px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid currentColor;
   background: none;
-  color: #79b8db;
+  color: #e6f0c8;
+  text-decoration: underline 1px rgb(198 255 0 / 55%);
+  text-underline-offset: 0.14em; /* just under the letters, not under the line */
   font: inherit;
   cursor: pointer;
 }
 
-.card-link::after {
-  content: ' ↗';
-  font-size: 0.8em;
-}
-
 .card-link:hover {
-  color: #f5f5f7;
+  color: #fff;
+  text-decoration-color: #c6ff00;
 }
 
 /* the page behind sinks and blurs */
@@ -30,7 +29,7 @@
   align-items: center;
   justify-content: center;
   padding: 34px 48px;
-  background: rgb(10 10 15 / 55%);
+  background: rgb(0 0 0 / 55%);
   backdrop-filter: blur(9px) saturate(0.7);
   -webkit-backdrop-filter: blur(9px) saturate(0.7);
   animation: card-fade 0.25s ease both;
@@ -41,11 +40,11 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  border: 1px solid #3a4a55;
+  border: 1px solid #3a3a3a;
   border-radius: 4px;
-  background: #0c0c12;
+  background: #0e0e0e;
   box-shadow: 0 24px 80px rgb(0 0 0 / 60%);
-  color: #dcdce2;
+  color: #ececec;
   font-family: var(--sans);
   animation: card-rise 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) both;
 }
@@ -73,7 +72,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 18px 12px 30px;
-  border-bottom: 1px solid #23232b;
+  border-bottom: 1px solid #262626;
 }
 
 .card-kicker {
@@ -81,12 +80,12 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #79b8db;
+  color: #c8323f;
 }
 
 .card-head b {
   font-size: 18px;
-  color: #f5f5f7;
+  color: #fafafa;
 }
 
 .card-dots {
@@ -99,25 +98,25 @@
   width: 9px;
   height: 9px;
   padding: 0;
-  border: 1px solid #686873;
+  border: 1px solid #666666;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
 }
 
 .card-dots button.on {
-  border-color: #79b8db;
-  background: #79b8db;
+  border-color: #c8323f;
+  background: #c8323f;
 }
 
 .card-close {
   width: 30px;
   height: 30px;
   margin-left: auto;
-  border: 1px solid #34343a;
+  border: 1px solid #333333;
   border-radius: 2px;
   background: transparent;
-  color: #ededed;
+  color: #f2f2f2;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -137,13 +136,13 @@
 
 /* in development only: a page that does not fit, even shrunk */
 .card-page.card-overflow {
-  box-shadow: inset 0 -3px 0 #ff7b72;
+  box-shadow: inset 0 -3px 0 #e0434f;
 }
 
 .card-page h3 {
   margin: 0 0 18px;
   font-size: 27px;
-  color: #f5f5f7;
+  color: #fafafa;
 }
 
 .card-cols {
@@ -162,7 +161,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #79b8db;
+  color: #c8323f;
 }
 
 .card-page p,
@@ -185,26 +184,26 @@
 }
 
 .card-page li::marker {
-  color: #79b8db;
+  color: #c8323f;
 }
 
 .card-page .p1-flag {
-  color: #ff7b72;
+  color: #e0434f;
   font-weight: 600;
 }
 
 .card-page code {
   font-family: var(--mono);
   font-size: 0.88em;
-  color: #a5d6ff;
+  color: #d9ad89;
 }
 
 .card-page pre {
   margin: 0 0 14px;
   padding: 14px 16px;
-  border: 1px solid #34343a;
+  border: 1px solid #333333;
   border-radius: 2px;
-  background: #1e1e1e;
+  background: #141414;
   font-family: var(--mono);
   font-size: 15px;
   line-height: 1.5;
@@ -213,17 +212,17 @@
 }
 
 .card-page pre code {
-  color: #ededed;
+  color: #f2f2f2;
 }
 
 /* Python, coloured as in the panels */
 .card-page pre .tok-keyword {
-  color: #ff7b72;
+  color: #e0434f;
 }
 
 .card-page pre .tok-def,
 .card-page pre .tok-call {
-  color: #d2a8ff;
+  color: #fafafa;
 }
 
 .card-page pre .tok-def {
@@ -231,19 +230,19 @@
 }
 
 .card-page pre .tok-string {
-  color: #a5d6ff;
+  color: #d9ad89;
 }
 
 .card-page pre .tok-field {
-  color: #ffa657;
+  color: #d99a5b;
 }
 
 .card-page pre .tok-number {
-  color: #79c0ff;
+  color: #e9cf9b;
 }
 
 .card-page pre .tok-comment {
-  color: #8b949e;
+  color: #8a8a8a;
 }
 
 /* text that is not code (a report): wrapped, a little smaller */
@@ -263,19 +262,19 @@
 .card-page th,
 .card-page td {
   padding: 11px 22px 11px 0;
-  border-bottom: 1px solid #34343a;
+  border-bottom: 1px solid #333333;
   text-align: left;
   vertical-align: top;
 }
 
 .card-page th {
-  border-bottom-color: #686873;
-  color: #f5f5f7;
+  border-bottom-color: #666666;
+  color: #fafafa;
   font-weight: 700;
 }
 
 .card-page td:first-child {
-  color: #8e8e93;
+  color: #a3a3a3;
 }
 
 .card-page table.numeric {
@@ -306,12 +305,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 10px 18px 12px 38px;
-  border-top: 1px solid #23232b;
+  border-top: 1px solid #262626;
 }
 
 .card-source {
   font-size: 12px;
-  color: #8e8e93;
+  color: #a3a3a3;
 }
 
 .card-steps {
@@ -320,16 +319,16 @@
   gap: 6px;
   font-family: var(--mono);
   font-size: 13px;
-  color: #8e8e93;
+  color: #a3a3a3;
 }
 
 .card-steps button {
   width: 30px;
   height: 30px;
-  border: 1px solid #686873;
+  border: 1px solid #666666;
   border-radius: 2px;
   background: transparent;
-  color: #ededed;
+  color: #f2f2f2;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -375,7 +374,7 @@
 
 .card-page table.symbols td:first-child {
   white-space: nowrap;
-  color: #ededed;
+  color: #f2f2f2;
 }
 
 /* a table of results: many rows, close; the kind of each model in grey; the last row (the method itself) bright */
@@ -391,11 +390,11 @@
 .card-page table.results th:nth-child(2),
 .card-page table.results td:nth-child(2) {
   text-align: left;
-  color: #8e8e93;
+  color: #a3a3a3;
 }
 
 .card-page table.results tr:last-child td {
-  color: #f5f5f7;
+  color: #fafafa;
   font-weight: 700;
 }
 
@@ -403,12 +402,12 @@
 .cite {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: rgb(121 184 219 / 55%);
+  text-decoration-color: rgb(200 50 63 / 55%);
   text-underline-offset: 2px;
 }
 
 .cite:hover {
-  color: #79b8db;
+  color: #fff;
   text-decoration-color: currentColor;
 }
 
@@ -423,17 +422,17 @@ mark.lit-say {
 }
 
 mark.lit-fact {
-  background: rgb(255 166 87 / 20%);
-  color: #ffc48a;
+  background: rgb(217 154 91 / 20%);
+  color: #f4e6c8;
 }
 
 mark.lit-say {
-  background: rgb(121 184 219 / 20%);
-  color: #a8d6ef;
+  background: rgb(200 50 63 / 20%);
+  color: #fafafa;
 }
 
 /* **the point of a sentence** in running text (Blocks.jsx), in panels, cards and the windows of terms */
 strong.point {
-  color: #f5f5f7;
+  color: #fafafa;
   font-weight: 700;
 }

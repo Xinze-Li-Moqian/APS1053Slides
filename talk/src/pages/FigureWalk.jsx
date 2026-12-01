@@ -33,14 +33,15 @@ const BAR = 52;
 const GAP = 14;
 const EDGE = 20;
 const SIDE = 560; // the width of a panel on the left
+const SHRINK = [1, 0.96, 0.92, 0.88, 0.84, 0.8]; // as for a card: the text of a panel that does not fit is shrunk, to 80%
 const TONES = {
-  accent: '#79b8db',
-  sft: '#f4e3a1',
-  rft: '#a9dba0',
-  data: '#8fc5e8',
-  bull: '#6fdc8c',
-  bear: '#ff7b72',
-  trader: '#b9a5ff',
+  accent: '#c6ff00', // a lit module: fluorescent yellow-green, apart from the red and green the figures use for sell and buy
+  sft: '#e9cf9b',
+  rft: '#a9cbbc',
+  data: '#bfb6b2',
+  bull: '#80dca9',
+  bear: '#e0434f',
+  trader: '#d99a5b',
 };
 
 /** The marks of a stop as a list of [region id, colour]. */
@@ -181,7 +182,7 @@ function Figure({ fig, box, marks, open, onOpen, picked }) {
  * says and `back` the link at its start. `start` is the stop to open at (0-based). `onLeave(direction)` is called when the arrow keys step
  * past the first (-1) or the last (+1) stop.
  */
-export function FigureWalk({ content, route, title, back = { href: '#/talk1', label: '← Talk 1' }, start = 0, onLeave }) {
+export function FigureWalk({ content, route, title, back = { href: '#/talk1', label: '← Presentation 1' }, start = 0, onLeave }) {
   const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN, CARDS } = content;
   const LAST = STOPS.length - 1;
   const INDEX_OF = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
@@ -191,6 +192,10 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
   const [zoomed, setZoomed] = useState(null);
   const [boxes, setBoxes] = useState(null);
   const panelRef = useRef(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    document.fonts?.ready.then(() => setFontsReady(true));
+  }, []);
   const stop = STOPS[index];
   const detail = stop.detail?.fig ? FIGURES[stop.detail.fig] : null;
   const formulas = stop.detail?.math ?? null;
@@ -211,6 +216,13 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
   // Where the figures go: in the room the panel leaves, which is measured once it is laid out.
   useLayoutEffect(() => {
     const panel = panelRef.current;
+    // Shrink the text of the panel until it fits, across and down; in development, say so if it never does.
+    const body = panel.querySelector('.p1-body');
+    const over = () => Math.max(panel.scrollHeight - panel.clientHeight, panel.scrollWidth - panel.clientWidth);
+    let k = 0;
+    do body.style.zoom = SHRINK[k];
+    while (over() > 1 && ++k < SHRINK.length);
+    if (import.meta.env.DEV && over() > 1) console.warn(`${title}, stop ${index + 1}: ${over()}px too big, even at 80%. Shorten it.`);
     const p = { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight };
     const aspectOf = (fig) => REGIONS[fig.name].size[0] / REGIONS[fig.name].size[1];
     const main = aspectOf(FIGURES[MAIN]);
@@ -241,7 +253,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
     if (stop.layout === 'side' && !detail) mainBox.y = top + (HEIGHT - EDGE - top - mainBox.h) / 3;
     setBoxes({ main: mainBox, detail: detailBox });
     window.history.replaceState(null, '', `${route}/${index + 1}`);
-  }, [index, stop, detail, formulas, FIGURES, MAIN, route]);
+  }, [index, stop, detail, formulas, FIGURES, MAIN, route, title, fontsReady]);
 
   useEffect(() => {
     const onKey = (e) => {

@@ -48,11 +48,11 @@ export function Talk1() {
   return (
     <main className="site">
       <div className="site-inner">
-        <a className="site-back" href="#/">← Slides</a>
-        <p className="site-kicker">Talk 1 · APS1053 · December 1, 2026 · Xinze Li</p>
+        <a className="site-back" href="#/">← Presentations</a>
+        <p className="site-kicker">Presentation 1 · December 1, 2026 · Xinze Li</p>
         <h1>LLM Agents in Finance: Orchestration, Training, Evaluation</h1>
         <p className="site-lead">
-          Tauric Research is an open-source financial AI research community founded by Yijia Xiao (UCLA). This talk
+          Tauric Research is an open-source financial AI research community founded by Yijia Xiao (UCLA). This presentation
           gives an overview of three papers by Xiao and his co-authors.
         </p>
         <div className="site-cards three">

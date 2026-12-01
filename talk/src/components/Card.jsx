@@ -109,10 +109,10 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
 
   useEffect(() => dialog.current?.focus({ preventScroll: true }), []);
 
-  // Shrink the page until it fits, and say so if it never does.
+  // Shrink the page until it fits, down and across, and say so if it never does.
   useLayoutEffect(() => {
     const fitPage = () => {
-      const over = () => box.current.scrollHeight - box.current.clientHeight;
+      const over = () => Math.max(box.current.scrollHeight - box.current.clientHeight, box.current.scrollWidth - box.current.clientWidth);
       let k = 0;
       do fit.current.style.zoom = SHRINK[k];
       while (over() > 1 && ++k < SHRINK.length);

@@ -2,28 +2,29 @@
    in the stage, over everything else (cards included); its styles are its own. */
 
 .term {
-  border-bottom: 1px dotted #79b8db;
+  text-decoration: underline dotted 1px #c8323f;
+  text-underline-offset: 0.14em;
   cursor: help;
 }
 
 .term:hover,
 .term.open {
-  color: #f5f5f7;
-  border-bottom-style: solid;
+  color: #fafafa;
+  text-decoration-style: solid;
 }
 
 .term.pinned {
-  border-bottom: 1px solid #ffa657;
+  text-decoration: underline solid 1px #d99a5b;
 }
 
 .term-pop {
   visibility: hidden; /* until it has been measured and placed */
   padding: 12px 15px 13px;
-  border: 1px solid #3a4a55;
+  border: 1px solid #3a3a3a;
   border-radius: 4px;
-  background: #14141c;
+  background: #161616;
   box-shadow: 0 10px 34px rgb(0 0 0 / 65%);
-  color: #dcdce2;
+  color: #ececec;
   font-family: var(--sans);
   font-size: 15px;
   font-weight: 400;
@@ -41,7 +42,7 @@
 
 /* a pinned window: it stays while the mouse is elsewhere */
 .term-pop.pinned {
-  border-color: #ffa657;
+  border-color: #d99a5b;
 }
 
 @keyframes term-in {
@@ -57,7 +58,7 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #79b8db;
+  color: #c8323f;
 }
 
 .term-pop p {
@@ -73,16 +74,16 @@
 .term-pop code {
   font-family: var(--mono);
   font-size: 0.88em;
-  color: #a5d6ff;
+  color: #d9ad89;
 }
 
 /* a piece of source code in a window, coloured as in the panels and the cards */
 .term-pop pre {
   margin: 9px 0 0;
   padding: 10px 12px;
-  border: 1px solid #34343a;
+  border: 1px solid #333333;
   border-radius: 2px;
-  background: #1e1e1e;
+  background: #141414;
   font-family: var(--mono);
   font-size: 12px;
   line-height: 1.5;
@@ -92,16 +93,16 @@
 
 .term-pop pre code {
   font-size: inherit;
-  color: #ededed;
+  color: #f2f2f2;
 }
 
 .term-pop pre .tok-keyword {
-  color: #ff7b72;
+  color: #e0434f;
 }
 
 .term-pop pre .tok-def,
 .term-pop pre .tok-call {
-  color: #d2a8ff;
+  color: #fafafa;
 }
 
 .term-pop pre .tok-def {
@@ -109,26 +110,26 @@
 }
 
 .term-pop pre .tok-string {
-  color: #a5d6ff;
+  color: #d9ad89;
 }
 
 .term-pop pre .tok-field {
-  color: #ffa657;
+  color: #d99a5b;
 }
 
 .term-pop pre .tok-number {
-  color: #79c0ff;
+  color: #e9cf9b;
 }
 
 .term-pop pre .tok-comment {
-  color: #8b949e;
+  color: #8a8a8a;
 }
 
 .term-pop .term-source {
   display: block;
   margin-top: 7px;
   font-size: 11px;
-  color: #8e8e93;
+  color: #a3a3a3;
 }
 
 /* a part of a picture that opens a window (TermSpot): nothing until pointed at, then outlined */
@@ -162,19 +163,19 @@
 .term-spot:hover,
 .term-spot.open {
   fill: rgb(255 255 255 / 7%);
-  stroke: #f5f5f7;
+  stroke: #fafafa;
 }
 
 .term-spot.line:hover,
 .term-spot.line.open {
   fill: none;
-  stroke: rgb(121 184 219 / 38%);
+  stroke: rgb(198 255 0 / 38%);
 }
 
 .term-spot.pinned {
-  stroke: #ffa657;
+  stroke: #d99a5b;
 }
 
 .term-spot.line.pinned {
-  stroke: rgb(255 166 87 / 45%);
+  stroke: rgb(217 154 91 / 45%);
 }
