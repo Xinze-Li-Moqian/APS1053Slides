@@ -2,7 +2,7 @@
 // the GitHub logo beside its title, as tall as the capitals of the title. A fork sets its own with VITE_HOME_URL and VITE_REPO_URL.
 
 export const HOME = import.meta.env.VITE_HOME_URL ?? 'https://lixinze.xyz';
-export const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-Li-Moqian/APS1053Slides';
+export const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-Li-Moqian/Presentations';
 
 export function GitHubLink() {
   return (
