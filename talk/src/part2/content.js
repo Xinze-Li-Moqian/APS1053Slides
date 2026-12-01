@@ -279,8 +279,12 @@ export const STOPS = [
     layout: 'detail',
     mark: { sft: ['sft1'], rft: ['rft1', 'structured-reward', 'out1'] },
     detail: {
+      examples: '[3 sections](card:r1-structure#1) [6 sections](card:r1-structure#2) [10 sections](card:r1-structure#3)',
       math: [
-        { label: 'Structure reward', wide: true, tex: tex`R_{\text{structure}}(x) = 0.6\, R_{\text{count}}(S) + 0.4\, \frac{1}{N}\sum_{i=1}^{N} R_{\text{struct}}(s_i)` },
+        {
+          label: 'Structure reward', wide: true,
+          tex: tex`R_{\text{structure}}(x) = 0.6\, R_{\text{count}}(S) + 0.4\, \frac{1}{N}\sum_{i=1}^{N} R_{\text{struct}}(s_i)`,
+        },
         { label: 'Number of analysis sections', tex: tex`R_{\text{count}}(S) = \begin{cases} 1, & 5 \le S \le 7 \\ \max(0.3,\ 0.7\, S/5), & S < 5 \\ \max(0.3,\ 1 - 0.15\,(S-7)), & S > 7 \end{cases}` },
         { label: 'Structure of one section', tex: tex`R_{\text{struct}}(s) = 0.3\,\mathbf{1}_{\text{headers}} + 0.4\,\mathbf{1}_{\text{bullets}} + 0.2\,\mathbf{1}_{\text{bold}} + 0.1\,\mathbf{1}_{\text{tables}}` },
       ],
@@ -288,8 +292,8 @@ export const STOPS = [
     blocks: [
       { p: 'The first stage teaches the shape of a thesis. SFT learns from examples, and RFT rewards the structure.' },
       { h: 'Reward' },
-      { p: 'The thesis is a set of XML sections, one of which is the conclusion. S is the number of analysis sections, and 5 to 7 is best.' },
-      { p: 'Each section earns points for markdown headers, bullets, bold text, and tables. A section under 50 words gets 0.2.' },
+      { p: 'Writing 5 to 7 analysis sections earns full credit for the count. The formatting average includes every section, even the conclusion.' },
+      { p: 'Markdown headings, bullets, bold text, and tables earn formatting points. A section under 50 words gets 0.2.' },
     ],
     source: `${PAPER}, Section 3 and Appendix (three-stage reward)`,
   },
@@ -300,18 +304,21 @@ export const STOPS = [
     layout: 'detail',
     mark: { sft: ['sft2'], rft: ['rft2', 'claim-reward', 'out2'] },
     detail: {
+      examples: '[Quote + source](card:r1-claims#1) [Quote only](card:r1-claims#2) [Short opinion](card:r1-claims#3)',
       math: [
-        { label: 'The opinion before the citation', wide: true, tex: tex`R_{\text{opinion}}(b) = \begin{cases} 1, & 15 \le w_{\text{op}} \le 90,\ C(b)=1 \\ w_{\text{op}}/15, & w_{\text{op}} < 15,\ C(b)=1 \\ \max(0.5,\ 1 - 0.02\,(w_{\text{op}} - 90)), & w_{\text{op}} > 90,\ C(b)=1 \\ \min(0.3,\ 0.3\, w_{\text{op}}/15), & C(b) = 0 \end{cases}` },
+        {
+          label: 'The opinion before the citation', wide: true,
+          tex: tex`R_{\text{opinion}}(b) = \begin{cases} 1, & 15 \le w_{\text{op}} \le 90,\ C(b)=1 \\ w_{\text{op}}/15, & w_{\text{op}} < 15,\ C(b)=1 \\ \max(0.5,\ 1 - 0.02\,(w_{\text{op}} - 90)), & w_{\text{op}} > 90,\ C(b)=1 \\ \min(0.3,\ 0.3\, w_{\text{op}}/15), & C(b) = 0 \end{cases}`,
+        },
         { label: 'One bullet', tex: tex`R_{\text{bullet}}(b) = 0.4\, R_{\text{opinion}}(b) + 0.35\,\mathbf{1}_{|\mathcal{Q}(b)|>0} + 0.25\,\mathbf{1}_{|\mathcal{S}(b)|>0}` },
-        { label: 'A section: harmonic mean of its bullets', tex: tex`R^{\text{section}}_{\text{evidence}}(c) = 0.3\, R^{\text{bullet}}_{\text{count}}(c) + 0.7\, \frac{|\mathcal{B}(c)|}{\sum_{b} 1/R_{\text{bullet}}(b)}` },
-        { label: 'The thesis: harmonic mean of its sections', tex: tex`R_{\text{evidence}}(x) = \frac{|\mathcal{S}_{\text{analysis}}(x)|}{\sum_{c} 1/R^{\text{section}}_{\text{evidence}}(c)}` },
+        { label: 'A section: harmonic mean of its bullets', tex: tex`R^{\text{section}}_{\text{evidence}}(c) = 0.3\, R^{\text{bullet}}_{\text{count}}(c) + 0.7\, \frac{|\mathcal{B}(c)|}{\sum_{b} 1/\max(0.01,R_{\text{bullet}}(b))}` },
+        { label: 'The thesis: harmonic mean of its sections', tex: tex`R_{\text{evidence}}(x) = \frac{|\mathcal{S}_{\text{analysis}}(x)|}{\sum_{c} 1/\max(0.01,R^{\text{section}}_{\text{evidence}}(c))}` },
       ],
     },
     blocks: [
-      { p: 'The second stage teaches the model to support what it says.' },
-      { h: 'Reward' },
-      { p: 'Each bullet should be an opinion followed by a quote (*italic*) and a source (`code`). C(b) = 1 when it has both; w_op is the number of words of the opinion, and 15 to 90 is best.' },
-      { p: 'A section is best with 4 to 7 bullets. Harmonic means keep one bad bullet or section from hiding behind good ones.' },
+      { p: 'Each bullet pairs an opinion with a quote in italics and a source in backticks.' },
+      { p: 'With both markers present ($C(b)=1$), 15–90 words before the first marker earn full opinion credit.' },
+      { p: 'A section earns full count credit for 4–7 bullets. Harmonic means carry a weak bullet’s score through to the thesis.' },
     ],
     source: `${PAPER}, Section 3 and Appendix (three-stage reward)`,
   },

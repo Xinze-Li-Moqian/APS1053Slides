@@ -15,10 +15,10 @@ export function CardLink({ card, page = 0, children }) {
     <button
       type="button"
       className="card-link"
-      onClick={(e) => {
-        e.currentTarget.blur(); // so that the arrow keys go to the card, not to this button
-        open(card, page);
+      onKeyDown={(e) => {
+        if ([' ', 'Enter'].includes(e.key)) e.stopPropagation();
       }}
+      onClick={() => open(card, page)}
     >
       {children}
     </button>

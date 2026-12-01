@@ -244,7 +244,8 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
     } else {
       const x = EDGE + SIDE + GAP + 6;
       mainBox = fit({ x, y: top, w: WIDTH - EDGE - x, h: 260 }, main);
-      const y = Math.max(mainBox.y + mainBox.h, p.y + p.h) + GAP + 4;
+      const gapBelowStage = stop.detail?.examples ? 10 : GAP + 4;
+      const y = Math.max(mainBox.y + mainBox.h, p.y + p.h) + gapBelowStage;
       const room = { x: EDGE, y, w: WIDTH - 2 * EDGE, h: HEIGHT - EDGE - y };
       if (detail) detailBox = fit(room, aspectOf(detail), true);
       else if (formulas) detailBox = room;
@@ -331,6 +332,12 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
               className={formulas.length <= 2 ? 'fw-formulas few' : 'fw-formulas'}
               style={{ left: boxes.detail.x, top: boxes.detail.y, width: boxes.detail.w, height: boxes.detail.h }}
             >
+              {stop.detail.examples && (
+                <div className="fw-stage-examples" role="group" aria-label="Score an example">
+                  <span>Score an example</span>
+                  <Rich text={stop.detail.examples} />
+                </div>
+              )}
               {formulas.map((f) => (
                 <div key={f.tex} className={f.wide ? 'fw-formula wide' : 'fw-formula'}>
                   {f.label && <h4>{f.label}</h4>}

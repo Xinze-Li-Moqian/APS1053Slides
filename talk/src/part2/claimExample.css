@@ -1,0 +1,47 @@
+.claim-example {
+  grid-template-columns: 1.18fr 1fr;
+  gap: 30px;
+}
+
+.claim-example .claim-quote {
+  color: #e9cf9b;
+}
+
+.claim-example .claim-citation {
+  color: #b9dec9;
+}
+
+.claim-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.claim-options {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.claim-options > span {
+  width: 144px;
+}
+
+.claim-options button {
+  min-width: 40px;
+  padding: 4px 10px;
+  font-size: 16px;
+}
+
+.claim-example .structure-term {
+  padding: 9px 0;
+}
+
+.claim-example .structure-term:first-child {
+  padding-top: 0;
+}
+
+.claim-example .structure-total p {
+  margin: 4px 0;
+  font-size: 17px;
+  line-height: 1.3;
+}

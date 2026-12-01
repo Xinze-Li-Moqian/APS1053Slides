@@ -159,6 +159,38 @@
   color: #c8323f;
 }
 
+.fw-formulas:has(> .fw-stage-examples) {
+  align-content: start;
+  row-gap: 8px;
+}
+
+.fw-stage-examples {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.fw-stage-examples span {
+  margin-right: 4px;
+}
+
+.fw-stage-examples .card-link {
+  padding: 5px 12px;
+  border: 1px solid #a8916f;
+  border-radius: 3px;
+  background: #2b241b;
+  color: #f2dfbb;
+  text-decoration: none;
+}
+
+.fw-stage-examples .card-link:hover,
+.fw-stage-examples .card-link:focus-visible {
+  border-color: #fff;
+  color: #fff;
+}
+
 .fw-math {
   color: #f2f2f2;
   font-size: 15px;

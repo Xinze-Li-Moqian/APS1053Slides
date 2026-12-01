@@ -59,6 +59,8 @@ export function CardProvider({ cards, resetKey, children }) {
     const n = all[state.id].slides.length;
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Let a focused control handle its native activation inside the dialog.
+      if (!zoomed && [' ', 'Enter'].includes(e.key) && e.target.closest?.('.card button, .card a')) return;
       const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key);
       const back = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key);
       if (!next && !back && e.key !== 'Escape') return;
@@ -101,17 +103,40 @@ const SHRINK = [1, 0.96, 0.92, 0.88, 0.84, 0.8];
 /** The card itself: a head with its title and a dot for each page, the page, and a foot to turn pages. */
 function Card({ id, card, page, onPage, onClose, onZoom }) {
   const slide = card.slides[page];
+  const Content = slide.component;
   const last = card.slides.length - 1;
   const columns = slide.cols ?? [slide.blocks ?? []];
   const dialog = useRef(null);
   const box = useRef(null);
   const fit = useRef(null);
 
-  useEffect(() => dialog.current?.focus({ preventScroll: true }), []);
+  useLayoutEffect(() => {
+    const trigger = document.activeElement;
+    dialog.current?.focus({ preventScroll: true });
+    return () => trigger?.focus({ preventScroll: true });
+  }, []);
+
+  const keepDialogKeys = (e) => {
+    if (e.key === 'f') return; // fullscreen is available throughout the presentation
+    e.stopPropagation(); // the slide underneath also listens for presentation keys
+    if (e.key !== 'Tab') return;
+    const controls = dialog.current.querySelectorAll('button:not(:disabled), a[href]');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (e.shiftKey && [dialog.current, first].includes(e.target)) {
+      e.preventDefault();
+      last?.focus();
+    } else if (!e.shiftKey && e.target === last) {
+      e.preventDefault();
+      first?.focus();
+    }
+  };
 
   // Shrink the page until it fits, down and across, and say so if it never does.
   useLayoutEffect(() => {
+    if (!dialog.current.contains(document.activeElement)) dialog.current.focus({ preventScroll: true });
     const fitPage = () => {
+      if (!box.current || !fit.current) return;
       const over = () => Math.max(box.current.scrollHeight - box.current.clientHeight, box.current.scrollWidth - box.current.clientWidth);
       let k = 0;
       do fit.current.style.zoom = SHRINK[k];
@@ -123,20 +148,21 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
     fitPage();
     const watch = new ResizeObserver(fitPage);
     watch.observe(box.current);
+    if (Content) watch.observe(fit.current);
     document.fonts?.ready.then(fitPage);
     return () => watch.disconnect();
-  }, [id, page]);
+  }, [id, page, Content]);
 
   return (
     <div className="card-back" onClick={onClose}>
-      <div ref={dialog} className="card" role="dialog" aria-modal="true" aria-label={card.title} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+      <div ref={dialog} className="card" role="dialog" aria-modal="true" aria-label={card.title} tabIndex={-1} onClick={(e) => e.stopPropagation()} onKeyDown={keepDialogKeys}>
         <div className="card-head">
           {card.kicker && <span className="card-kicker">{card.kicker}</span>}
           <b>{card.title}</b>
           {last > 0 && (
-            <div className="card-dots">
+            <div className={slide.choice ? 'card-choices' : 'card-dots'}>
               {card.slides.map((s, i) => (
-                <button key={i} type="button" className={i === page ? 'on' : undefined} onClick={() => onPage(i)} aria-label={`Page ${i + 1}`} />
+                <button key={i} type="button" className={i === page ? 'on' : undefined} onClick={() => onPage(i)} aria-current={i === page ? 'page' : undefined} aria-label={s.choice ?? `Page ${i + 1}`}>{s.choice}</button>
               ))}
             </div>
           )}
@@ -151,15 +177,19 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
                 <Rich text={slide.title} />
               </h3>
             )}
-            <div className="card-cols" style={slide.cols ? { gridTemplateColumns: slide.grid ?? `repeat(${columns.length}, 1fr)` } : undefined}>
-              {columns.map((blocks, c) => (
-                <div key={c}>
-                  {blocks.map((block, i) => (
-                    <Block key={i} block={block} onZoom={onZoom} />
-                  ))}
-                </div>
-              ))}
-            </div>
+            {Content ? (
+              <Content {...slide.props} />
+            ) : (
+              <div className="card-cols" style={slide.cols ? { gridTemplateColumns: slide.grid ?? `repeat(${columns.length}, 1fr)` } : undefined}>
+                {columns.map((blocks, c) => (
+                  <div key={c}>
+                    {blocks.map((block, i) => (
+                      <Block key={i} block={block} onZoom={onZoom} />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         <div className="card-foot">
@@ -193,6 +223,7 @@ function check(cards) {
       continue;
     }
     card.slides.forEach((slide, n) => {
+      if (slide.component) return;
       const blocks = slide.cols ? slide.cols.flat() : slide.blocks;
       if (!blocks) return say(`page ${n + 1} has neither blocks nor cols`);
       for (const block of blocks) {
