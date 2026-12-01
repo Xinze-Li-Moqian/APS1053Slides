@@ -83,7 +83,14 @@
 }
 
 .site-date {
-  margin: 4px 0 14px;
+  margin: 4px 0 8px;
+}
+
+.site-summary {
+  max-width: 78ch;
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.4;
 }
 
 .site-papers {
@@ -97,7 +104,15 @@
 }
 
 .site-papers li + li {
-  margin-top: 10px;
+  margin-top: 14px;
+}
+
+.site-question {
+  max-width: 85ch;
+  margin: 3px 0 0;
+  color: #c4c4c4;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
 .site-papers li::marker {
