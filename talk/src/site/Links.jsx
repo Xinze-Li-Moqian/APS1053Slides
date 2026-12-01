@@ -5,8 +5,7 @@ export const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-L
 
 export function HomeLink() {
   return (
-    <a className="site-home" href={HOME} rel="home" aria-label="Personal homepage"
-      onKeyDown={e => { if (e.key === 'Enter') e.stopPropagation(); }}>
+    <a className="site-home" href={HOME} rel="home" aria-label="Personal homepage">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="m3 10 9-7.5 9 7.5M5.5 8.5V21h4.25v-7h4.5v7h4.25V8.5" />
       </svg>

@@ -1,23 +1,24 @@
-/* The front page and the page of a talk: the same dark ground and square-cornered panels as Part 1. */
 .site {
+  max-width: 1120px;
   min-height: 100%;
-  background: var(--paper);
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 64px) clamp(20px, 4vw, 40px) 48px;
   color: var(--body);
   font-family: var(--sans);
 }
 
-.site-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 6vh 40px 40px;
-}
-
-.site-nav {
+.site-heading {
   display: flex;
   align-items: center;
-  gap: 18px;
-  height: 52px;
-  padding: 0 20px;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.site-heading h1 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
 }
 
 .site-home {
@@ -31,159 +32,10 @@
 }
 
 .site-home svg {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
 }
 
-.site-home:hover,
-.site-home:focus-visible {
-  background: var(--panel);
-  color: var(--strong);
-}
-
-.site-home:focus-visible {
-  outline: 2px solid currentColor;
-}
-
-.site-back {
-  display: inline-block;
-  margin-bottom: 20px;
-  font-size: 16px;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.site-kicker {
-  margin: 0 0 14px;
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-.site h1 {
-  margin: 0 0 16px;
-  color: var(--strong);
-  font-size: 40px;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.site-lead {
-  max-width: 860px;
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.5;
-}
-
-.site-cards {
-  display: grid;
-  gap: 20px;
-  margin-top: 32px;
-}
-
-.site-cards.two {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.site-cards.three {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.site-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--panel);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.15s ease;
-}
-
-a.site-card,
-.site-card-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  padding: 24px 24px 20px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.site-card.off {
-  gap: 12px;
-  padding: 24px 24px 20px;
-  background: transparent;
-  color: var(--muted);
-}
-
-.site-card.off b {
-  color: var(--muted);
-}
-
-a.site-card:hover,
-.site-card:has(.site-card-main:hover) {
-  border-color: var(--accent);
-}
-
-.site-tag {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.site-card.off .site-tag {
-  color: var(--muted);
-}
-
-.site-card b {
-  color: var(--strong);
-  font-size: 20px;
-  line-height: 1.25;
-}
-
-.site-card span:not(.site-tag) {
-  font-size: 17px;
-  line-height: 1.45;
-}
-
-.site-card em {
-  margin-top: auto;
-  padding-top: 10px;
-  font-size: 15px;
-  font-style: normal;
-  font-weight: 700;
-  color: var(--strong);
-}
-
-.site-card.off em {
-  color: var(--muted);
-}
-
-.site-arxiv {
-  padding: 12px 24px 16px;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.site-arxiv:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 900px) {
-  .site-cards.two,
-  .site-cards.three {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* the GitHub logo beside the title of the front page (Links.jsx), as tall as its capitals */
 .site-github {
   margin-left: 0.25em;
   color: var(--muted);
@@ -193,14 +45,96 @@ a.site-card:hover,
 .site-github svg {
   width: 0.7em;
   height: 0.7em;
-  vertical-align: baseline;
 }
 
-.site-github:hover {
-  color: var(--strong);
+.site-talks {
+  margin: 0;
+  padding-inline-start: 28px;
+  list-style-type: disc;
 }
 
-.site-back:hover,
-.site-arxiv:hover {
+.site-talks > li::marker {
+  color: var(--accent);
+  font-size: 1.3em;
+}
+
+.site-talks > li + li {
+  margin-top: 30px;
+}
+
+.site-talks h2 {
+  margin: 0;
+  font-size: clamp(21px, 2.4vw, 27px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.site-talks h2 a {
   color: var(--strong);
+  text-decoration: none;
+}
+
+.site-date,
+.site-part,
+.site-year,
+.site-arxiv {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.site-date {
+  margin: 4px 0 14px;
+}
+
+.site-papers {
+  padding-inline-start: 24px;
+  list-style-type: circle;
+}
+
+.site-papers li {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.site-papers li + li {
+  margin-top: 10px;
+}
+
+.site-papers li::marker {
+  color: var(--muted);
+}
+
+.site-part {
+  display: block;
+}
+
+.site-walk,
+.site-arxiv {
+  text-underline-offset: 0.17em;
+  text-decoration-color: var(--line-strong);
+}
+
+.site-walk {
+  color: var(--body);
+}
+
+.site-arxiv {
+  margin-inline-start: 0.3em;
+  white-space: nowrap;
+}
+
+.site a:hover,
+.site a:focus-visible {
+  color: var(--strong);
+  text-decoration-color: currentColor;
+}
+
+.site-talks h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.site a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }

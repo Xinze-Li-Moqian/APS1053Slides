@@ -179,10 +179,10 @@ function Figure({ fig, box, marks, open, onOpen, picked }) {
 
 /**
  * `route` is the address of the page (its stops are `route/1`, `route/2`, ...), `title` what the bar
- * says and `back` the link at its start. `start` is the stop to open at (0-based). `onLeave(direction)` is called when the arrow keys step
+ * says. `start` is the stop to open at (0-based). `onLeave(direction)` is called when the arrow keys step
  * past the first (-1) or the last (+1) stop.
  */
-export function FigureWalk({ content, route, title, back = { href: '#/talk1', label: '← Presentation 1' }, start = 0, onLeave }) {
+export function FigureWalk({ content, route, title, start = 0, onLeave }) {
   const { FIGURES, MAIN, STOPS, CHAPTERS, OPEN, CARDS } = content;
   const LAST = STOPS.length - 1;
   const INDEX_OF = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
@@ -259,6 +259,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
   useEffect(() => {
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter' && e.target.closest?.('a[href]')) return;
       if (zoomed) {
         if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
           e.preventDefault();
@@ -350,7 +351,7 @@ export function FigureWalk({ content, route, title, back = { href: '#/talk1', la
       )}
 
       <div className="p1-bar">
-        <a href={back.href}>{back.label}</a>
+        <a href="#/">← Presentations</a>
         <b>{title}</b>
         <nav>
           {CHAPTERS.map((chapter) => (

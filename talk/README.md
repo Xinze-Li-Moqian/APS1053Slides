@@ -4,15 +4,14 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 
 ## Pages
 
-- `#/`: the two talks.
-- `#/talk1`: Talk 1 (Dec 1), "LLM Agents in Finance", and its three parts.
+- `#/`: both talks, with direct links to each paper’s walkthrough. The former `#/talk1` overview link also opens this index.
 - `#/talk1/part1`: Part 1, TradingAgents, `#/talk1/part2`: Part 2, Trading-R1, and `#/talk1/part3`: Part 3, FinanceHarness, each as a walk through the figures of its paper: the main figure stays on the page, the modules a stop is about are lit and the rest dimmed, the figure that details them opens under it, and every module is a button that goes to the stop that explains it, or opens a card about it.
 - The last stop of Part 3 sums up the talk.
 - `#/talk2`: Talk 2 (Dec 8), "From Hypotheses to Factors", one paper, as the same kind of walk. The paper has no figure of its method, so the main figure is our drawing of its Sections 3 and 4 (made by `scripts/figures.py`), and the page says so.
 
 ## Source
 
-- `src/pages/`: the front page, the page of Talk 1, its three parts, and Talk 2. `FigureWalk.jsx` is the page they share (the figures and their lit modules, the bar, the panel); `Part1.jsx`, `Part2.jsx`, `Part3.jsx` and `Talk2.jsx` give it their content.
+- `src/pages/Home.jsx` contains the presentations index. `FigureWalk.jsx` renders the walkthroughs for `Part1.jsx`, `Part2.jsx`, `Part3.jsx`, and `Talk2.jsx`.
 - `src/part1/content.js`, `src/part2/content.js`, `src/part3/content.js`, `src/talk2/content.js`: everything each walk says: its figures, the text, code and marks of each stop, and where a click on each module goes.
 - `src/cards/`: the library of cards, one file per card (Part 1: `ta-market.js`, `ta-social.js`, `ta-news.js`, `ta-fundamentals.js`, `ta-returns.js`, `ta-report.js` (what a structured report looks like), `ta-debate.js` (one round of the debate, Bull and Bear), `ta-models.js` (which models the paper and the release use), `ta-trader.js` (what the Trader is given and writes), `ta-risk.js` (what each unit of the risk team wrote), `sharpe.js` (the Sharpe ratio), `ta-graph.js` (the LangGraph graph, drawn by `scripts/langgraph.py`); Part 2: `r1-results.js` (the full tables), Part 2: `sft.js`, `lora.js`, `grpo.js`; Part 3: `futurex.js`); the file name is the card's name. Any text on any page links to one with `[words](card:grpo)`, or `[words](card:grpo#4)` for its fourth page.
 - `src/components/Card.jsx`: the card component: a link opens the card over the page, which blurs behind it; the card has pages of its own, turned with the arrow keys, and closes with Escape or past its last page. A page that runs a little long is shrunk to fit (to 80%); in development, one that still overflows is marked red, and missing cards and unknown blocks are named in the console. How to write a card is at the top of `Card.jsx`.

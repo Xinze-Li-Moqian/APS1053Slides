@@ -6,15 +6,13 @@ import './site/site.css';
 import './part1/part1.css';
 import './site/figurewalk.css';
 import { Home } from './pages/Home.jsx';
-import { Talk1 } from './pages/Talk1.jsx';
 import { Part1 } from './pages/Part1.jsx';
 import { Part2 } from './pages/Part2.jsx';
 import { Part3 } from './pages/Part3.jsx';
 import { Talk2 } from './pages/Talk2.jsx';
 
 // The pages:
-//   #/                 the two talks
-//   #/talk1            Talk 1 and its three parts
+//   #/                 the two talks and their papers (#/talk1 is a legacy index link)
 //   #/talk1/part1/n    Part 1, TradingAgents   } each a walk through the figures of its paper
 //   #/talk1/part2/n    Part 2, Trading-R1      } (pages/FigureWalk.jsx; n: the stop)
 //   #/talk1/part3/n    Part 3, FinanceHarness  } the last stop of Part 3 sums up the talk
@@ -38,7 +36,7 @@ function App() {
   if (talk === 'talk1') {
     if (part === 'part1') {
       const start = n === 'last' ? Infinity : (parseInt(n, 10) || 1) - 1;
-      return <Part1 key="part1" start={start} onLeave={(d) => go(d > 0 ? '#/talk1/part2' : '#/talk1')} />;
+      return <Part1 key="part1" start={start} onLeave={(d) => go(d > 0 ? '#/talk1/part2' : '#/')} />;
     }
     if (part === 'part2') {
       const start = n === 'last' ? Infinity : (parseInt(n, 10) || 1) - 1;
@@ -46,9 +44,8 @@ function App() {
     }
     if (part === 'part3') {
       const start = n === 'last' ? Infinity : (parseInt(n, 10) || 1) - 1;
-      return <Part3 key="part3" start={start} onLeave={(d) => go(d > 0 ? '#/talk1' : '#/talk1/part2/last')} />;
+      return <Part3 key="part3" start={start} onLeave={(d) => go(d > 0 ? '#/' : '#/talk1/part2/last')} />;
     }
-    return <Talk1 />;
   }
   if (talk === 'talk2') {
     const start = part === 'last' ? Infinity : (parseInt(part, 10) || 1) - 1;

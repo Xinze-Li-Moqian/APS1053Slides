@@ -9,7 +9,6 @@ export function Talk2(props) {
       content={content}
       route="#/talk2"
       title="Presentation 2 · From Hypotheses to Factors"
-      back={{ href: '#/', label: '← Presentations' }}
     />
   );
 }
