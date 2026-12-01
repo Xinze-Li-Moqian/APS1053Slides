@@ -1,8 +1,18 @@
-// The way out of the site and its code: "← Home" at the top of the front page, back to the author's homepage, and
-// the GitHub logo beside its title, as tall as the capitals of the title. A fork sets its own with VITE_HOME_URL and VITE_REPO_URL.
+// A fork can set its own homepage and source repository.
 
 export const HOME = import.meta.env.VITE_HOME_URL ?? 'https://lixinze.xyz';
 export const REPO = import.meta.env.VITE_REPO_URL ?? 'https://github.com/Xinze-Li-Moqian/Presentations';
+
+export function HomeLink() {
+  return (
+    <a className="site-home" href={HOME} rel="home" aria-label="Personal homepage"
+      onKeyDown={e => { if (e.key === 'Enter') e.stopPropagation(); }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m3 10 9-7.5 9 7.5M5.5 8.5V21h4.25v-7h4.5v7h4.25V8.5" />
+      </svg>
+    </a>
+  );
+}
 
 export function GitHubLink() {
   return (

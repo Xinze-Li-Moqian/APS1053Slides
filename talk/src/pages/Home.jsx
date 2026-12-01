@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { GitHubLink, HOME } from '../site/Links.jsx';
+import { GitHubLink, HomeLink } from '../site/Links.jsx';
 
 /** The front page: the two presentations. */
 export function Home() {
@@ -15,8 +15,8 @@ export function Home() {
 
   return (
     <main className="site">
+      <nav className="site-nav" aria-label="Site navigation"><HomeLink /></nav>
       <div className="site-inner">
-        <a className="site-back" href={HOME}>← Home</a>
         <h1>
           Presentations <GitHubLink />
         </h1>

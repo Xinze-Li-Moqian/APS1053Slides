@@ -3,6 +3,7 @@ import { CARDS as LIBRARY } from '../cards/index.js';
 import { BLOCKS, Block, Rich } from './Blocks.jsx';
 import { CardContext, useCard } from './cardContext.js';
 import { CardLink } from './CardLink.jsx';
+import { HomeLink } from '../site/Links.jsx';
 import './card.css';
 
 export { CardLink, useCard };
@@ -59,6 +60,7 @@ export function CardProvider({ cards, resetKey, children }) {
     const n = all[state.id].slides.length;
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (zoomed && e.key === 'Enter' && e.target.closest?.('.card-zoom a')) return;
       // Let a focused control handle its native activation inside the dialog.
       if (!zoomed && [' ', 'Enter'].includes(e.key) && e.target.closest?.('.card button, .card a')) return;
       const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key);
@@ -91,6 +93,7 @@ export function CardProvider({ cards, resetKey, children }) {
       )}
       {zoomed && (
         <div className="card-zoom" onClick={() => setZoomed(null)}>
+          <HomeLink />
           <img src={zoomed.fig} alt={zoomed.alt} />
         </div>
       )}
@@ -157,6 +160,7 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
     <div className="card-back" onClick={onClose}>
       <div ref={dialog} className="card" role="dialog" aria-modal="true" aria-label={card.title} tabIndex={-1} onClick={(e) => e.stopPropagation()} onKeyDown={keepDialogKeys}>
         <div className="card-head">
+          <HomeLink />
           {card.kicker && <span className="card-kicker">{card.kicker}</span>}
           <b>{card.title}</b>
           {last > 0 && (

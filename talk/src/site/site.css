@@ -12,9 +12,48 @@
   padding: 6vh 40px 40px;
 }
 
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 52px;
+  padding: 0 20px;
+}
+
+.site-home {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.site-home svg {
+  width: 21px;
+  height: 21px;
+}
+
+.site-home:hover,
+.site-home:focus-visible {
+  background: var(--panel);
+  color: var(--strong);
+}
+
+.site-home:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+.card-zoom > .site-home,
+.p1-zoom > .site-home {
+  position: absolute;
+  top: 8px;
+  left: 20px;
+}
+
 .site-back {
   display: inline-block;
-  margin-bottom: 20px;
   font-size: 16px;
   color: var(--muted);
   text-decoration: none;
